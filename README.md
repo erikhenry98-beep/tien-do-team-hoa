@@ -6,3 +6,7 @@ Trang theo dõi công việc và báo cáo của Team Hoa, đồng bộ theo th�
 - Dữ liệu nằm ở nhánh `/tiendo` (`tasks` là công việc, `photos` là ảnh đã thu nhỏ) của Firebase Realtime Database, địa chỉ là `DB` trong `index.html`.
 - Muốn đổi tên người, công đoạn hoặc nhóm: sửa `TEAM`, `STEPS`, `GROUP`, `KINDS`, `BATCHES` trong `index.html`.
 - Thông báo đẩy: `bao.js` (dùng chung), `sw.js` (chạy nền trên điện thoại) và `may-gui/` (máy gửi, chạy trên Cloudflare Workers gói miễn phí). Giờ nhắc nằm ở `crons` trong `wrangler.jsonc`, tính theo giờ UTC. Địa chỉ máy gửi ở nhánh `/tiendo/maygui`.
+
+## Giao diện theo mùa
+
+`mua.js` tự đổi theo giờ Việt Nam: Noel đến hết 27/12/2026, Tết đến hết 19/02/2027, từ 20/02/2027 trở lại bình thường. Xem trước bằng `?mua=noel`, `?mua=tet`, `?mua=thuong`.
