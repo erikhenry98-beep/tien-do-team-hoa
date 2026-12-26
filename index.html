@@ -85,6 +85,8 @@ main{padding-bottom:64px}
 .ttl{display:grid;gap:5px}.ttl>div:first-of-type{display:flex;gap:8px}.ttl button{flex:none}#ocam,#ogal{width:48px;padding:0;display:grid;place-items:center}
 .ttl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #olines button{max-width:100%;padding:8px 12px;text-align:left;overflow-wrap:anywhere}#omsg:empty,#olines:empty{display:none}
+#ostrip{width:100%;max-height:64px;object-fit:contain;object-position:left;background:#fafafa;border-radius:6px}#oarea{justify-self:start}#oshot{width:100%;height:auto;border-radius:6px;touch-action:none;cursor:crosshair}
+#ostrip[hidden],#oarea[hidden],#oshot[hidden]{display:none}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:5px;font-weight:500;font-size:15px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #sentbox{border:1px solid var(--line);border-radius:8px;padding:6px 14px 14px;display:grid;gap:8px}
@@ -143,7 +145,8 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
   <h2 id="dt" tabindex="-1" style="outline:0">Thêm việc</h2><p id="warn" hidden></p>
   <div class="ttl"><label for="title">Tên việc</label><div><input id="title" required maxlength="200" autocomplete="off" placeholder="Nhập hoặc chụp để lấy chữ">
     <button type="button" id="ocam" aria-label="Chụp hình rồi chuyển thành chữ" title="Chụp hình thành chữ"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button type="button" id="ogal" aria-label="Lấy chữ từ ảnh có sẵn" title="Lấy chữ từ ảnh có sẵn"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.4"/></svg></button></div>
-    <span class="sm soft" id="omsg" role="status"></span><div class="pick" id="olines"></div>
+    <span class="sm soft" id="omsg" role="status"></span><img id="ostrip" alt="Dòng chữ đã cắt ra từ ảnh" hidden><div class="pick" id="olines"></div>
+    <button type="button" id="oarea" hidden>Khoanh vùng khác trên ảnh</button><canvas id="oshot" aria-label="Ảnh vừa chụp, kéo để vẽ khung quanh tên cần lấy" hidden></canvas>
     <input id="ocamf" type="file" accept="image/*" capture="environment" hidden><input id="ogalf" type="file" accept="image/*" hidden></div>
   <div class="tri"><label>Phân loại<select id="kind"></select></label><label>Loại lô<select id="batch"></select></label><label>Số size<select id="size"></select></label></div>
   <label id="sizebox" hidden>Size tự nhập<input id="sizex" maxlength="40" autocomplete="off" placeholder="Ví dụ: 510#"></label>
@@ -167,6 +170,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
+<script src="doc-chu.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -370,45 +374,65 @@ async function addPics(input){
   $('picmsg').textContent=[bad?`${bad} ảnh không đọc được, hãy thử ảnh JPG hoặc PNG.`:'',over?`Mỗi việc giữ tối đa ${MAXPIC} ảnh.`:'',fs.length>bad+over?'Bấm Lưu để gửi ảnh.':''].filter(Boolean).join(' ');drawPics();
 }
 // Đọc chữ trong ảnh ngay trên máy (Tesseract, tiếng Việt). Ảnh dùng để đọc chữ không được gửi hay lưu.
-const OCR=new URL('lib/ocr/',location.href.split('#')[0]).href;
-let reader=null,olist=[];
+// doc-chu.js tự tìm dòng đang tô sáng; chưa đúng thì người dùng khoanh khung trắng trên ảnh.
+let olist=[],shot=null,frm=null,reading=false;
 const omsg=m=>$('omsg').textContent=m;
-const loadReader=()=>reader||=(async()=>{
-  if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=OCR+'tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.append(e)});
-  return Tesseract.createWorker('vie',1,{workerPath:OCR+'worker.min.js',corePath:OCR.slice(0,-1),langPath:OCR.slice(0,-1),workerBlobURL:false,
-    logger:m=>{if(m.status==='recognizing text')omsg(`Đang đọc chữ… ${Math.round(m.progress*100)}%`)},errorHandler:e=>console.warn(e)});
-})().catch(e=>{reader=null;throw e});
-const resetOcr=()=>{olist=[];omsg('');$('olines').replaceChildren()};
+DocChu.onprogress(()=>{if(reading)omsg('Đang đọc chữ…')});
+const resetOcr=()=>{olist=[];shot=frm=null;omsg('');$('olines').replaceChildren();$('ostrip').hidden=$('oarea').hidden=$('oshot').hidden=true};
 // Dòng nào đang có trong Tên việc thì nút của dòng đó sáng.
 const hasLine=t=>$('title').value.includes(t);
 const flipLine=t=>{const v=$('title').value;$('title').value=(hasLine(t)?v.replace(t,' '):v+' '+t).replace(/\s+/g,' ').trim().slice(0,200)};
 function drawLines(){
   $('olines').replaceChildren(...(olist.length>1?olist:[]).map((l,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed',hasLine(l.text));b.textContent=l.text;return b}));
 }
+const dropLines=()=>olist.forEach(l=>{if(hasLine(l.text))flipLine(l.text)}); // đọc lại thì bỏ chữ của lần trước
+const lock=v=>{reading=v;$('ocam').disabled=$('ogal').disabled=$('oarea').disabled=v};
+function drawShot(){
+  const c=$('oshot'),x=c.getContext('2d');x.drawImage(shot,0,0,c.width,c.height);if(!frm)return;
+  const X=frm.x0*c.width,Y=frm.y0*c.height,W=(frm.x1-frm.x0)*c.width,H=(frm.y1-frm.y0)*c.height;
+  x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.rect(0,0,c.width,c.height);x.rect(X,Y,W,H);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=c.width/160;x.strokeRect(X,Y,W,H);
+}
+function showRead(r){
+  olist=r.lines;frm=r.mark;$('oarea').hidden=false;
+  if(r.pic){$('ostrip').src=r.pic.toDataURL();$('ostrip').hidden=false}else $('ostrip').hidden=true;
+  if(!$('oshot').hidden)drawShot();
+  if(!olist.length){drawLines();omsg(r.mark?'Chưa đọc được chữ trong khung. Hãy khoanh sát tên hơn, hoặc chụp gần hơn.':'Không thấy chữ rõ trong ảnh. Hãy khoanh vùng cần lấy, hoặc chụp gần hơn.');return}
+  const named=olist.find(l=>/^tên việc\s*[:.]\s*\S/i.test(l.text));
+  if(named)named.text=named.text.replace(/^tên việc\s*[:.]\s*/i,'');
+  const pickd=named?[named]:olist.length<3?olist:[olist.reduce((a,b)=>b.h>a.h?b:a)];
+  pickd.forEach(l=>{if(!hasLine(l.text))flipLine(l.text)});drawLines();
+  omsg(olist.length>1?'Bấm vào dòng để thêm hoặc bỏ. Hãy kiểm tra lại chữ trước khi lưu.':r.mark&&$('oshot').hidden?'Đã lấy tên ở dòng đang tô sáng. Hãy kiểm tra lại chữ trước khi lưu.':'Hãy kiểm tra lại chữ trước khi lưu.');
+}
 async function readText(input){
   const f=input.files[0];input.value='';if(!f)return;
-  const mine=pics;olist.forEach(l=>{if(hasLine(l.text))flipLine(l.text)});resetOcr(); // chụp lại thì bỏ chữ của lần trước
-  $('ocam').disabled=$('ogal').disabled=true;omsg('Đang mở bộ đọc chữ. Lần đầu cần tải khoảng 5 MB…');
+  const mine=pics;dropLines();resetOcr();
+  lock(true);omsg('Đang mở bộ đọc chữ. Lần đầu cần tải khoảng 5 MB…');
   const url=URL.createObjectURL(f);let stage='img';
   try{
     const m=new Image;m.src=url;await m.decode();
-    const z=Math.min(1,1800/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*z);c.height=Math.round(m.naturalHeight*z);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
-    stage='load';const w=await loadReader();stage='read';
-    const {data}=await w.recognize(c,{rotateAuto:true},{blocks:true});
+    // giữ ảnh đủ nét để đọc chữ nhỏ, nhưng không quá nặng cho điện thoại
+    const z=Math.min(1,3600/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*z);c.height=Math.round(m.naturalHeight*z);
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+    stage='load';await DocChu.load();stage='read';
+    const r=await DocChu.read(c);
     if(mine!==pics||!$('dlg').open)return;
-    // bỏ các dòng rác: độ tin cậy thấp hoặc gần như không có chữ
-    olist=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(q=>q.lines)).map(l=>({text:l.text.replace(/\s+/g,' ').trim(),c:l.confidence,h:l.bbox.y1-l.bbox.y0}))
-      .filter(l=>l.c>=55&&(l.text.match(/[\p{L}\p{N}]/gu)||[]).length>=Math.max(2,l.text.length*.5)).slice(0,20);
-    if(!olist.length){omsg('Không thấy chữ rõ trong ảnh. Hãy chụp gần hơn, đủ sáng, chữ nằm ngang.');return}
-    const named=olist.find(l=>/^tên việc\s*[:.]\s*\S/i.test(l.text));
-    if(named)named.text=named.text.replace(/^tên việc\s*[:.]\s*/i,'');
-    const pickd=named?[named]:olist.length<3?olist:[olist.reduce((a,b)=>b.h>a.h?b:a)];
-    pickd.forEach(l=>{if(!hasLine(l.text))flipLine(l.text)});drawLines();
-    omsg(olist.length>1?'Bấm vào dòng để thêm hoặc bỏ. Hãy kiểm tra lại chữ trước khi lưu.':'Hãy kiểm tra lại chữ trước khi lưu.');
+    shot=c;showRead(r);
   }catch(e){console.error(e);if(mine===pics)omsg(stage==='img'?'Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.':stage==='load'?'Chưa tải được bộ đọc chữ. Kiểm tra mạng rồi thử lại.':'Chưa đọc được chữ, hãy thử chụp lại.')}
-  finally{URL.revokeObjectURL(url);$('ocam').disabled=$('ogal').disabled=false}
+  finally{URL.revokeObjectURL(url);lock(false)}
 }
+async function readFrame(){
+  const mine=pics,src=shot;lock(true);omsg('Đang đọc chữ trong khung…');
+  try{const r=await DocChu.region(src,frm);if(mine!==pics||shot!==src||!$('dlg').open)return;dropLines();showRead(r)}
+  catch(e){console.error(e);if(mine===pics)omsg('Chưa đọc được chữ, hãy thử khoanh lại.')}
+  finally{lock(false)}
+}
+$('oarea').onclick=()=>{const c=$('oshot');c.hidden=!c.hidden;if(c.hidden)return;
+  c.width=Math.min(1200,shot.width);c.height=Math.round(c.width*shot.height/shot.width);drawShot();omsg('Kéo ngón tay trên ảnh để vẽ khung trắng quanh tên cần lấy.');c.scrollIntoView({block:'nearest'})};
+{let p0=null,old=null;const c=$('oshot'),at=e=>{const b=c.getBoundingClientRect(),q=v=>Math.max(0,Math.min(1,v));return[q((e.clientX-b.left)/b.width),q((e.clientY-b.top)/b.height)]};
+  c.onpointerdown=e=>{if(reading||p0||!e.isPrimary)return;c.setPointerCapture(e.pointerId);p0=at(e);old=frm};
+  c.onpointermove=e=>{if(!p0||!e.isPrimary)return;const q=at(e);frm={x0:Math.min(p0[0],q[0]),x1:Math.max(p0[0],q[0]),y0:Math.min(p0[1],q[1]),y1:Math.max(p0[1],q[1])};drawShot()};
+  c.onpointerup=e=>{if(!p0||!e.isPrimary)return;p0=null;const b=c.getBoundingClientRect();if(frm===old||!frm||(frm.x1-frm.x0)*b.width<20||(frm.y1-frm.y0)*b.height<6){frm=old;drawShot();return}readFrame()};
+  c.onpointercancel=()=>{if(p0){p0=null;frm=old;if(shot)drawShot()}}}
 $('ocam').onclick=()=>$('ocamf').click();$('ogal').onclick=()=>$('ogalf').click();
 $('ocamf').onchange=$('ogalf').onchange=e=>readText(e.target);
 $('olines').onclick=e=>{const b=e.target.closest('[data-i]');if(b){flipLine(olist[b.dataset.i].text);drawLines()}};

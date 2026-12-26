@@ -1,0 +1,146 @@
+// Đọc chữ trong ảnh ngay trên máy người dùng (Tesseract, tiếng Việt). Ảnh không được gửi đi đâu.
+// Ưu tiên dòng đang được tô sáng trên màn hình máy tính, và chỉ lấy tên file, bỏ ngày giờ.
+{
+const DIR=new URL('lib/ocr/',document.currentScript.src).href;
+let worker=null,progress=()=>{},queue=Promise.resolve();
+const load=()=>worker||=(async()=>{
+  if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=DIR+'tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.append(e)});
+  return Tesseract.createWorker('vie',1,{workerPath:DIR+'worker.min.js',corePath:DIR.slice(0,-1),langPath:DIR.slice(0,-1),workerBlobURL:false,
+    logger:m=>{if(m.status==='recognizing text')progress(m.progress)},errorHandler:e=>console.warn(e)});
+})().catch(e=>{worker=null;throw e});
+
+// Tìm các dải ngang được tô sáng (dòng đang chọn). g: ảnh xám w*h. Trả về dải {x0,x1,y,k,h}: tâm dải tại x là y+k*x.
+function findBands(g,w,h){
+  const S=40,sw=w/S,med=[],hist=new Uint16Array(256);
+  for(let s=0;s<S;s++){const a=Math.floor(s*sw),b=Math.floor((s+1)*sw),n=b-a,m=new Float32Array(h);
+    for(let y=0;y<h;y++){hist.fill(0);const o=y*w;for(let x=a;x<b;x++)hist[g[o+x]]++;let c=0,v=0;while((c+=hist[v])<=n/2)v++;m[y]=v}
+    // làm mượt dọc 3 điểm để bớt vân màn hình
+    const q=new Float32Array(h);for(let y=1;y<h-1;y++)q[y]=(m[y-1]+m[y]+m[y+1])/3;q[0]=m[0];q[h-1]=m[h-1];med.push(q)}
+  const lo=Math.max(8,Math.round(h*.006)),hi=Math.round(h*.055),segs=[];
+  for(let s=0;s<S;s++){const m=med[s],d=new Float32Array(h);
+    for(let y=4;y<h-4;y++)d[y]=(m[y+1]+m[y+2]+m[y+3]-m[y-1]-m[y-2]-m[y-3])/3;
+    const pk=[];for(let y=5;y<h-5;y++){const a=Math.abs(d[y]);if(a>7&&a>=Math.abs(d[y-1])&&a>Math.abs(d[y+1])&&a>=Math.abs(d[y-2])&&a>Math.abs(d[y+2]))pk.push(y)}
+    for(let i=0;i<pk.length;i++)for(let j=i+1;j<pk.length&&pk[j]-pk[i]<=hi;j++){const a=pk[i],b=pk[j],H=b-a;if(H<lo||d[a]*d[b]>=0)continue;
+      const up=m[a-4],dn=m[Math.min(h-1,b+4)],r=Array.from(m.subarray(a+2,b-1)).sort((x,y)=>x-y),c=r[r.length>>1],sg=Math.sign(d[a]);
+      const k=Math.min(sg*(c-up),sg*(c-dn));if(k<9||Math.abs(up-dn)>k*1.6)continue;
+      segs.push({s,a,b,k,sg})}}
+  // nối các đoạn cạnh nhau thành dải dài
+  segs.sort((p,q)=>p.s-q.s);const out=[];
+  for(const z of segs){z.n=1;z.p=null;z.t=z.k;for(const q of segs){if(q.s>=z.s)break;if(z.s-q.s>3||q.sg!==z.sg)continue;const g_=z.s-q.s,H=q.b-q.a,H2=z.b-z.a;
+    if(Math.abs((z.a+z.b)-(q.a+q.b))/2<=2+g_*sw*.09&&Math.abs(H-H2)<=Math.max(3,H*.3)){const t=q.t+z.k;if(t>z.t){z.t=t;z.p=q;z.n=q.n+1}}}}
+  const used=new Set;
+  for(const z of [...segs].sort((p,q)=>q.t-p.t)){if(used.has(z))continue;const c=[];let bad=false;for(let q=z;q;q=q.p){if(used.has(q)){bad=true;break}c.push(q)}c.forEach(q=>used.add(q));if(bad||c.length<6)continue;
+    const X=c.map(q=>(q.s+.5)*sw),Y=c.map(q=>(q.a+q.b)/2),mx=X.reduce((a,b)=>a+b)/X.length,my=Y.reduce((a,b)=>a+b)/Y.length;
+    const k=X.reduce((a,x,i)=>a+(x-mx)*(Y[i]-my),0)/X.reduce((a,x)=>a+(x-mx)**2,0),hs=c.map(q=>q.b-q.a).sort((a,b)=>a-b),H=hs[hs.length>>1];
+    const x0=Math.max(0,Math.min(...c.map(q=>q.s))*sw-sw),x1=Math.min(w,Math.max(...c.map(q=>q.s))*sw+2*sw),y=my-k*mx;
+    // tỉ lệ điểm khác nền trong dải: dải có chữ thì khoảng 4% đến 50%
+    let t=0,n=0;for(const q of c){const a=Math.floor(q.s*sw),b=Math.floor((q.s+1)*sw);for(let yy=q.a+3;yy<q.b-2;yy++){const v=med[q.s][yy];for(let x=a;x<b;x++){n++;if(Math.abs(g[yy*w+x]-v)>26)t++}}}
+    out.push({x0,x1,y,k,h:H,score:z.t,n:c.length,ink:t/n,sg:z.sg})}
+  return out;
+}
+
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';return[c,x]};
+const W0=1000; // dò dải trên ảnh thu về rộng 1000px
+function gray(img,w){
+  const h=Math.round(img.height*w/img.width);let src=img;
+  while(src.width>w*2){const[c,x]=canvas(src.width/2,src.height/2);x.drawImage(src,0,0,c.width,c.height);src=c}
+  const[c,x]=canvas(w,h);x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0;i<g.length;i++)g[i]=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;return{g,w,h};
+}
+// Cắt một dải nghiêng, xoay thẳng, đưa về chữ đen trên nền sáng, cao t điểm ảnh.
+function strip(img,b,t){
+  const z=img.width/W0,a=Math.atan(b.k),pad=.12,H=b.h*z*(1+2*pad),L=(b.x1-b.x0)*z/Math.cos(a),xm=(b.x0+b.x1)/2,cx=xm*z,cy=(b.y+b.k*xm)*z;
+  const s2=t*2/H,[c2,x2]=canvas(L*s2,t*2);x2.translate(c2.width/2,t);x2.scale(s2,s2);x2.rotate(-a);x2.drawImage(img,-cx,-cy);
+  const[c1,x1]=canvas(c2.width/2,t);x1.drawImage(c2,0,0,c1.width,t);
+  const d=x1.getImageData(0,0,c1.width,t),p=d.data,n=c1.width*t,h=new Uint32Array(256),v=new Uint8Array(n);
+  // chỉ đếm phần giữa dải, để dòng bên cạnh và mép màn hình không làm lệch màu nền
+  const W=c1.width,ya=t*.22*W,yb=t*.78*W;let m=0;
+  for(let i=0;i<n;i++){v[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;if(i>=ya&&i<yb){h[v[i]]++;m++}}
+  const at=q=>{let c=0,k=0;while((c+=h[k])<m*q&&k<255)k++;return k},lo=at(.01),hi=at(.99),md=at(.5),inv=at(.96)-md>md-at(.04),sp=Math.max(12,inv?hi-md:md-lo);
+  for(let i=0;i<n;i++){const g=Math.max(0,Math.min(255,250-(inv?v[i]-md:md-v[i])*250/sp));p[i*4]=p[i*4+1]=p[i*4+2]=g}
+  x1.putImageData(d,0,0);const bg=250;
+  const[c,x]=canvas(c1.width+24,t+24);x.fillStyle=`rgb(${bg},${bg},${bg})`;x.fillRect(0,0,c.width,c.height);x.drawImage(c1,12,12);return c;
+}
+const DATE=/^\W?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/,letters=t=>(t.match(/[\p{L}\p{N}]/gu)||[]).length;
+const UI=/^\W*(name|date( modified)?|modified|type|size|organi[sz]e|open|new|select( all| none)?|invert selection|file folder|folder|copy to|move to|delete|rename|properties|history|edit|easy access|new item|new folder|search.*|tên|ngày sửa đổi|loại|kích thước)\W*$/i;
+// Chia một dòng thành các cột theo khoảng trống lớn, bỏ ngày giờ, tiêu đề cột và ký hiệu đọc nhầm từ biểu tượng.
+function clean(words,H){
+  const cols=[[]];words.forEach((w,i)=>{const q=words[i-1];if(q&&w.bbox.x0-q.bbox.x1>H*1.3)cols.push([]);cols.at(-1).push(w)});
+  const out=[];
+  for(let c of cols){
+    const d=c.findIndex(w=>DATE.test(w.text));const cut=d>0||(d===0&&c.length>1);if(d>=0&&(d>0||cols.length>1||/^\d{1,2}:\d\d/.test(c[1]?.text||'')))c=c.slice(0,d);
+    while(c.length>1&&(!letters(c[0].text)||(c[0].text.length<=3&&c[0].confidence<70)))c=c.slice(1);
+    while(c.length>1&&!letters(c.at(-1).text))c=c.slice(0,-1);
+    const text=c.map(w=>w.text).join(' ').replace(/^[^\p{L}\p{N}(\[]+|[\s|_~.,;:'"-]+$/gu,'').replace(/\s+/g,' ').trim();
+    if(letters(text)<2||UI.test(text)||/^(\d{1,2}:\d\d|file fol)/i.test(text))continue;
+    const n=c.reduce((a,w)=>a+w.text.length,0);out.push({text,words:c,c:c.reduce((a,w)=>a+w.confidence*w.text.length,0)/n,h:H,cut});
+  }
+  return out;
+}
+const linesOf=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(q=>q.lines));
+async function ocr(c,psm){const w=await load();await w.setParameters({tessedit_pageseg_mode:psm});return linesOf((await w.recognize(c,psm==='3'?{rotateAuto:true}:{},{blocks:true})).data)}
+// Đọc một dòng ở ba cỡ chữ rồi so các lần đọc với nhau, vì vân màn hình làm mỗi cỡ sai một kiểu.
+async function row(img,b){
+  const all=[];
+  for(const t of[48,42,58]){
+    const pic=strip(img,b,t),W=pic.width-24;
+    all.push({pic,t,words:(await ocr(pic,'7')).flatMap(l=>l.words).map(w=>({text:w.text,confidence:w.confidence,bbox:w.bbox,a:(w.bbox.x0-12)/W,b:(w.bbox.x1-12)/W}))});
+  }
+  // biểu tượng ở đầu dòng hay bị đọc thành một hai chữ cái, mỗi lần một khác: bỏ
+  const near=(p,q)=>Math.abs(p.a-q.a)<.012&&Math.abs(p.b-q.b)<.012;
+  const firm=w=>all.every(r=>r.words.some(q=>near(q,w)&&q.text===w.text));
+  const keep=all.map(r=>{let i=0;while(i<r.words.length-1&&r.words[i].text.length<=3&&!firm(r.words[i]))i++;return r.words.slice(i)});
+  all.forEach((r,i)=>r.words=keep[i]);
+  // hoặc lần nào cũng đọc ra như nhau nhưng là một khối đặc chứ không phải nét chữ: cũng bỏ
+  for(const r of all){const w=r.words[0];if(r.words.length<2||w.text.length>3)continue;
+    const{x0,y0,x1,y1}=w.bbox,d=r.pic.getContext('2d').getImageData(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<170)n++;
+    if(n*4/d.length>.62)r.words.shift()}
+  // cùng một chỗ trên dòng mà chữ khác nhau: lấy chữ được đọc ra nhiều lần nhất, bằng nhau thì lấy chữ chắc chắn hơn
+  const vote=w=>{const v={};
+    for(const r of all)for(const q of r.words)if(near(q,w)){const z=v[q.text]||={n:0,c:0};z.n++;z.c+=q.confidence}
+    return Object.entries(v).sort((a,b)=>b[1].n-a[1].n||b[1].c-a[1].c)[0][0]};
+  const got=all.map(r=>({pic:r.pic,...clean(r.words.map(w=>({...w,text:vote(w)})),r.t*.72)[0]})).filter(r=>r.text);
+  if(!got.length)return null;
+  // cả dòng: chọn bản có nhiều lần đọc trùng nhau, trong đó lấy bản tách từ rõ nhất
+  const key=r=>r.text.replace(/[^\p{L}\p{N}]/gu,''),n=r=>got.filter(q=>key(q)===key(r)).length,gaps=r=>r.text.split(' ').length;
+  return got.sort((a,b)=>n(b)-n(a)||(key(a)===key(b)?gaps(b)-gaps(a):0)||b.c-a.c)[0];
+}
+async function page(img,psm){
+  const z=Math.min(psm==='3'?1:3,1800/Math.max(img.width,img.height)),[c,x]=canvas(img.width*z,img.height*z);x.drawImage(img,0,0,c.width,c.height);
+  return(await ocr(c,psm)).flatMap(l=>clean(l.words.filter(w=>w.confidence>20),l.bbox.y1-l.bbox.y0)).filter(l=>l.c>=60&&letters(l.text)>=l.text.length*.5).slice(0,12);
+}
+const serial=f=>(...a)=>{const r=queue.then(()=>f(...a));queue=r.catch(()=>{});return r};
+// {mark: khung trong ảnh theo tỉ lệ 0..1, lines, pic}
+const frame=(img,b)=>{const h=img.height*W0/img.width,ys=[b.y+b.k*b.x0,b.y+b.k*b.x1];return{x0:b.x0/W0,x1:b.x1/W0,y0:(Math.min(...ys)-b.h/2)/h,y1:(Math.max(...ys)+b.h/2)/h}};
+window.DocChu={
+  load,find:findBands,onprogress(f){progress=f},
+  read:serial(async img=>{
+    await load();const{g,w,h}=gray(img,W0);
+    let bs=findBands(g,w,h).filter(b=>b.n>=11&&b.ink>.04&&b.ink<.55).sort((a,b)=>b.score-a.score).slice(0,3);
+    // vài cách ôm khác nhau quanh cùng một dòng: đọc thử từng cách, lấy cách rõ nhất
+    if(bs[0])bs=[bs[0],...[.13,-.13].map(d=>({...bs[0],y:bs[0].y+d*bs[0].h})),...bs.slice(1)];
+    let top=null;
+    for(const b of bs){if(top&&Math.abs(b.y+b.k*W0/2-top.y)>Math.max(b.h,top.h))continue;
+      const r=await row(img,b);if(r&&r.c>=62&&letters(r.text)>=3&&(!top||r.c>top.r.c))top={r,b,y:b.y+b.k*W0/2,h:b.h};if(top?.r.c>=88)break}
+    if(top)return{mark:frame(img,top.b),lines:[top.r],pic:top.r.pic};
+    let lines=await page(img,'3');if(!lines.length)lines=await page(img,'6');return{mark:null,lines};
+  }),
+  // Vùng do người dùng khoanh: nếu là một dòng thì ôm sát dòng chữ gần giữa khung nhất rồi đọc như dòng tô sáng.
+  region:serial(async(img,m)=>{
+    await load();const{g,h}=gray(img,W0),x0=Math.round(m.x0*W0),x1=Math.round(m.x1*W0),y0=Math.max(0,Math.round(m.y0*h)),y1=Math.min(h,Math.round(m.y1*h));
+    if(y1-y0<(x1-x0)*.6){
+      const mid=(y0+y1)/2,band=findBands(g,W0,h).filter(b=>b.n>=11&&b.ink>.04&&b.ink<.55&&Math.abs(b.y+b.k*(x0+x1)/2-mid)<b.h*.45).sort((a,b)=>b.score-a.score)[0];
+      const tries=band?[{...band,x0,x1}]:[],e=[];
+      for(let y=y0;y<y1;y++){let a=0,b=0;for(let x=x0;x<x1;x++){const v=g[y*W0+x];a+=v;b+=v*v}const n=x1-x0;e.push(Math.sqrt(Math.max(0,b/n-(a/n)**2)))}
+      const o=[...e].sort((a,b)=>a-b),cut=(o[Math.floor(o.length*.1)]+o.at(-1))/2,runs=[];
+      e.forEach((v,i)=>{if(v<cut)return;const q=runs.at(-1);if(q&&i-q[1]<=2)q[1]=i;else runs.push([i,i])});
+      const best=runs.filter(q=>q[1]-q[0]>=4).sort((a,b)=>Math.abs((a[0]+a[1])/2+y0-mid)-Math.abs((b[0]+b[1])/2+y0-mid))[0];
+      if(best)tries.push({x0,x1,k:0,y:(best[0]+best[1])/2+y0,h:(best[1]-best[0]+1)*1.55});
+      tries.push({x0,x1,k:0,y:mid,h:(y1-y0)/1.24});
+      let top=null;for(const b of tries){const r=await row(img,b);if(r&&letters(r.text)>=2&&(!top||r.c>top.c))top=r;if(top?.c>=75)break}
+      if(top)top.text=top.text.replace(/\s*\.+\s+\d{1,2}$/,''); // khung lấn sang đầu cột ngày
+      if(top?.c>=50)return{mark:m,lines:[top],pic:top.pic};
+    }
+    const[c,x]=canvas((m.x1-m.x0)*img.width,(m.y1-m.y0)*img.height);x.drawImage(img,-m.x0*img.width,-m.y0*img.height);return{mark:m,lines:(await page(c,'6')).filter(l=>letters(l.text)>=3||l.c>=85)};
+  })};
+}
