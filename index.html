@@ -97,7 +97,7 @@ main{padding-bottom:64px}
 #lot{border:1px solid var(--ink);border-radius:0 0 8px 8px;padding:10px;display:grid;gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#prs:empty,#fsum:empty,#fall:empty{display:none}#fall{margin-top:8px}
 .row .lots{grid-column:2/-1;grid-row:2;border:0;border-radius:3px;padding:2px 0 6px;min-height:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;line-height:1.4}.lots span span{display:block}#prs [aria-pressed=true]:before{content:"✓ "}
 #pbar{border:1px solid var(--ink);border-radius:8px;padding:12px;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pbar p{flex:1 1 260px;margin:0}#pbar #pwhy{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
-#pset{border-top:1px solid var(--line);margin-top:32px;padding-block:20px 40px;display:grid;gap:10px}#pset p{margin:0}
+#pset[hidden]{display:none}#pset{border-top:1px solid var(--line);margin-top:32px;padding-block:20px 40px;display:grid;gap:10px}#pset p{margin:0}
 #sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:3px}#sizes button{padding:0;min-height:44px}#sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .addsz{display:flex;gap:8px}.addsz button{flex:none}#sizesel button{padding:6px 12px}#sizesel button:after{content:" ×";opacity:.7}
 #dup{border-left:3px solid var(--ink);padding:4px 0 4px 12px;display:grid;gap:8px;justify-items:start}#sizesel[hidden],#sizebox[hidden],#dup[hidden]{display:none}
@@ -161,7 +161,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
     <div style="grid-column:1/-1"><h2>Nhật ký cập nhật</h2><ul class="list" id="log"></ul></div>
   </div>
 </section>
-<section class="in" id="pset"><h2>Thông báo</h2><p id="pmsg" role="status"></p><div class="pick"><button id="pon2">Bật thông báo</button><button id="ptest">Gửi thử</button><button id="poff">Tắt trên máy này</button></div></section>
+<section class="in" id="pset" hidden><h2>Thông báo</h2><p id="pmsg" role="status"></p><div class="pick"><button id="pon2">Bật thông báo</button><button id="ptest">Gửi thử</button><button id="poff">Tắt trên máy này</button></div></section>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" method="dialog">
   <h2 id="dt" tabindex="-1" style="outline:0">Thêm việc</h2><p id="warn" hidden></p>
@@ -724,7 +724,8 @@ const bytes=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 function drawPush(m){
   const on=!!mySub,iphone=/iPhone|iPad/.test(navigator.userAgent),no=canPush&&Notification.permission==='denied';
   $('pbar').hidden=on||!canPush||no||!!keep('td_plater');$('pon2').hidden=on||!canPush||no;$('ptest').hidden=$('poff').hidden=!on;
-  if(!ready){$('pbar').hidden=$('pon2').hidden=$('ptest').hidden=$('poff').hidden=true;$('pmsg').textContent='Thông báo đẩy chưa sẵn sàng.';return}
+  $('pset').hidden=!$('pbar').hidden||on&&!m; // chỉ hiện khi máy chưa bật được, hoặc có lỗi cần báo
+  if(!ready){$('pbar').hidden=$('pon2').hidden=$('ptest').hidden=$('poff').hidden=$('pset').hidden=true;$('pmsg').textContent='Thông báo đẩy chưa sẵn sàng.';return}
   $('pwhy').hidden=!m;$('pwhy').textContent=m||'';
   $('pmsg').textContent=m||(on?'Đang bật trên máy này: báo khi có cập nhật mới, và nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.':no?'Máy này đang chặn thông báo của trang. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền rồi cho phép Thông báo, sau đó tải lại trang.'
     :canPush?'Đang tắt trên máy này.':iphone?'Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở trang từ biểu tượng vừa tạo để bật thông báo.':'Trình duyệt này không nhận được thông báo. Hãy mở trang bằng Chrome.');
