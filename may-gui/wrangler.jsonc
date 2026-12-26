@@ -1,0 +1,15 @@
+{
+  // Máy gửi thông báo của trang tiến độ, chạy trên Cloudflare Workers gói miễn phí
+  "name": "tien-do-team-hoa-may-gui",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  // Giờ UTC, tức 8, 10, 12, 14, 16, 18 giờ Việt Nam
+  "triggers": { "crons": ["0 1,3,5,7,9,11 * * *"] },
+  "durable_objects": { "bindings": [{ "name": "MAY", "class_name": "May" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["May"] }],
+  "vars": {
+    "DB": "https://bao-com-470f1-default-rtdb.asia-southeast1.firebasedatabase.app/tiendo",
+    "SITE": "https://erikhenry98-beep.github.io"
+  }
+}

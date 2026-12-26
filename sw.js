@@ -1,5 +1,5 @@
 // Phần chạy nền: nhận thông báo đẩy khi trang đang đóng. Không lưu đệm trang.
-importScripts('bao.js?v=2');
+importScripts('bao.js?v=3');
 const ST={todo:'Chưa làm',doing:'Đang làm',blocked:'Đang vướng',done:'Xong'};
 const str=x=>typeof x==='string'?x:'';
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms,Error('slow')))]);
@@ -21,7 +21,7 @@ async function remind(){
 }
 async function onPush(data){
   const show=(title,body,tag,id)=>registration.showNotification(title,{body,tag,renotify:true,icon:'icon-192.png',badge:'badge.png',lang:'vi',data:{id:id||''}});
-  let m={};try{m=JSON.parse(data.message.message)||{}}catch{}
+  const m=data||{};
   const s=await registration.pushManager.getSubscription().catch(()=>null);
   if(m.k==='u'){
     // người vừa cập nhật đang mở trang thì không cần báo lại cho chính họ
@@ -30,8 +30,6 @@ async function onPush(data){
   }else if(m.k==='r')await show(...await remind(),'nhac');
   else if(m.k==='t')await show('Thông báo đã hoạt động','Máy này sẽ nhận tin khi có cập nhật và lời nhắc mỗi 2 giờ.','thu');
   else await show('Tiến độ Team Hoa','Mở trang để xem cập nhật mới.','khac');
-  // nhân lúc thức: gia hạn đăng ký và hẹn tiếp các lần nhắc sau
-  if(s&&m.k!=='u'&&m.k!=='t')await Promise.allSettled([Bao.join(s),Bao.plan()]);
 }
 addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(onPush(d))});
 addEventListener('notificationclick',e=>{

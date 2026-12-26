@@ -202,7 +202,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <script src="lib/firebase-database-compat.js"></script>
 <script src="doc-chu.js?v=1"></script>
 <script src="go-dau.js?v=1"></script>
-<script src="bao.js?v=2"></script>
+<script src="bao.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -293,7 +293,7 @@ const demoPut=(id,ph)=>{const o=demoPics[id]={...demoPics[id]};for(const k in ph
 const flat=(u,at,v)=>{if(v&&typeof v==='object'&&!/\/log\/[^/]+$/.test(at))for(const k in v)flat(u,at+'/'+k,v[k]);else u[at]=v};
 const mix=(a,b)=>{const o={...obj(a)};for(const k in b)if(b[k]===null)delete o[k];else o[k]=b[k]&&typeof b[k]==='object'?mix(o[k],b[k]):b[k];return o};
 // Ghi xong mới báo cho các máy khác; mất mạng thì báo sau khi thay đổi được gửi đi.
-const tell=(p,id)=>{if(!PUSH_READY)return p;p.then(()=>Bao.update(id,mySub&&Bao.dev(mySub))).catch(e=>{if(/ntfy|fetch/i.test(e?.message))drawPush('Việc đã lưu, nhưng chưa gửi được thông báo tới các máy khác'+(/429/.test(e.message)?' vì mạng này đã hết lượt gửi miễn phí trong ngày.':'.'))});return p};
+const tell=(p,id)=>{p.then(()=>Bao.update(id,mySub&&Bao.dev(mySub))).catch(e=>{if(ready&&/may|fetch/i.test(e?.message))drawPush('Việc đã lưu, nhưng chưa gửi được thông báo tới các máy khác.')});return p};
 const store={
   async set(id,d,ph){if(demo){demoPut(id,ph);tasks=tasks.filter(t=>t.id!==id).concat(norm(id,d));render();return}return sent(tell(root.update({['tasks/'+id]:d,...paths(id,ph)}),id),ph?45000:8000)},
   async update(id,d,ph){
@@ -718,61 +718,62 @@ const RULE='"tiendo": { ".read": true, ".write": true },';
 // Mở đúng việc khi chạm vào thông báo
 function goTo(){if(!want||!loaded)return;const t=tasks.find(x=>x.id===want);want=null;history.replaceState(null,'',location.pathname+location.hash);if(t&&!$('dlg').open)openEd(t)}
 // Thông báo đẩy của máy này
-const PUSH_READY=false; // ntfy.sh chặn yêu cầu gửi từ trang web khác, tạm ẩn cho tới khi có máy gửi riêng
+let ready=false; // đã có máy gửi thông báo (thư mục may-gui)
 const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch{return''}};
 const bytes=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),same_=(a,b)=>a&&a.byteLength===b.length&&new Uint8Array(a).every((v,i)=>v===b[i]);
 function drawPush(m){
   const on=!!mySub,iphone=/iPhone|iPad/.test(navigator.userAgent),no=canPush&&Notification.permission==='denied';
   $('pbar').hidden=on||!canPush||no||!!keep('td_plater');$('pon2').hidden=on||!canPush||no;$('ptest').hidden=$('poff').hidden=!on;
-  if(!PUSH_READY){$('pbar').hidden=$('pon2').hidden=$('ptest').hidden=$('poff').hidden=true;$('pmsg').textContent='Thông báo đẩy đang được sửa, tạm thời chưa bật được.';return}
+  if(!ready){$('pbar').hidden=$('pon2').hidden=$('ptest').hidden=$('poff').hidden=true;$('pmsg').textContent='Thông báo đẩy chưa sẵn sàng.';return}
   $('pwhy').hidden=!m;$('pwhy').textContent=m||'';
   $('pmsg').textContent=m||(on?'Đang bật trên máy này: báo khi có cập nhật mới, và nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.':no?'Máy này đang chặn thông báo của trang. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền rồi cho phép Thông báo, sau đó tải lại trang.'
     :canPush?'Đang tắt trên máy này.':iphone?'Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở trang từ biểu tượng vừa tạo để bật thông báo.':'Trình duyệt này không nhận được thông báo. Hãy mở trang bằng Chrome.');
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 // Đăng ký với dịch vụ thông báo của trình duyệt. Lần đầu sau khi cho phép có thể lỗi tạm thời, nên thử lại.
-async function pushSub(){
-  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready,key=bytes(await Bao.key());
+async function pushSub(at=()=>{}){
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready,key=bytes(await Bao.key());at('A');
   let s=await reg.pushManager.getSubscription();if(s&&!same_(s.options.applicationServerKey,key)){await s.unsubscribe();s=null}
   for(let i=0;!s;i++)try{s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(e){if(i>1||e.name==='NotAllowedError')throw e;await pause(1500*(i+1))}
   return s;
 }
 // Nói rõ kẹt ở bước nào và cần làm gì; mã lỗi ở cuối để gửi lại khi cần sửa
 function pushWhy(step,e){
-  const code=(step+' '+(e?.name||'')+' '+(e?.message||'')).trim().slice(0,160),n=+/ntfy (\d+)/.exec(e?.message)?.[1];
-  const t=n===429?'Mạng này đã hết lượt đăng ký trong lúc này. Hãy đổi sang mạng khác (Wi-Fi hoặc 4G/5G) rồi bấm lại.'
-    :n?'Dịch vụ gửi thông báo từ chối máy này, có thể vì mạng đang dùng đã có quá nhiều máy đăng ký. Hãy đổi sang mạng khác (Wi-Fi hoặc 4G/5G) rồi bấm lại.'
+  const code=(step+' '+(e?.name||'')+' '+(e?.message||'')).trim().slice(0,160),n=+/may (\d+)/.exec(e?.message)?.[1];
+  const t=n===409?'Đã đủ 45 máy bật thông báo. Hãy tắt bớt trên máy không dùng nữa.'
+    :n?'Máy gửi thông báo đang trục trặc. Hãy thử lại sau vài phút.'
     :step==='A'?(navigator.brave?'Trình duyệt Brave đang tắt dịch vụ thông báo. Hãy mở trang bằng Chrome.':'Trình duyệt chưa đăng ký được với dịch vụ thông báo của Google. Hãy mở trang bằng Chrome, tắt VPN hoặc phần chặn quảng cáo nếu có, rồi bấm lại.')
-    :'Không kết nối được tới ntfy.sh. Hãy tắt VPN hoặc phần chặn quảng cáo nếu có, hoặc đổi mạng, rồi bấm lại.';
+    :'Không kết nối được tới máy gửi thông báo. Hãy tắt VPN hoặc phần chặn quảng cáo nếu có, hoặc đổi mạng, rồi bấm lại.';
   return'Chưa bật được. '+t+' Mã lỗi: '+code;
 }
 async function pushOn(quiet){
-  quiet=quiet===true;let step='A';
+  quiet=quiet===true;let step='K'; // K: hỏi máy gửi, A: đăng ký với trình duyệt, B: ghi tên vào máy gửi
   const b=[$('pon'),$('pon2')];b.forEach(x=>x.disabled=true);
   try{
     if(!quiet)drawPush('Hãy chọn Cho phép khi điện thoại hỏi…');
     const ok=await Notification.requestPermission();
     if(ok!=='granted'){drawPush(ok==='denied'?'':'Bạn chưa cho phép thông báo. Bấm Bật thông báo rồi chọn Cho phép.');return}
     keep('td_want','1');if(!quiet)drawPush('Đang bật thông báo, có thể mất vài giây…');
-    const s=await pushSub();step='B';
-    for(let i=0;;i++)try{await Bao.join(s);break}catch(e){if(i>1||/ntfy 4/.test(e.message))throw e;await pause(1500*(i+1))}
+    const s=await pushSub(x=>step=x);step='B';
+    for(let i=0;;i++)try{await Bao.join(s);break}catch(e){if(i>1||/may 4/.test(e.message))throw e;await pause(1500*(i+1))}
     mySub=s;keep('td_push',String(Date.now()));drawPush();toast('Đã bật thông báo trên máy này');
-    Bao.plan().catch(e=>console.warn('nhắc',e.message));
   }catch(e){console.warn('bật thông báo',step,e?.name,e?.message);drawPush(pushWhy(step,e))}
   finally{b.forEach(x=>x.disabled=false)}
 }
 $('pon').onclick=$('pon2').onclick=pushOn;
 $('plater').onclick=()=>{keep('td_plater','1');drawPush()};
-$('ptest').onclick=async()=>{$('ptest').disabled=true;try{await Bao.test(mySub);drawPush('Đã gửi. Thông báo sẽ hiện sau vài giây.')}catch(e){drawPush(/429/.test(e.message)?'Mạng này đã hết lượt gửi miễn phí trong ngày. Hãy đổi sang mạng khác rồi thử lại.':'Chưa gửi được. Kiểm tra mạng rồi thử lại.')}$('ptest').disabled=false};
+$('ptest').onclick=async()=>{$('ptest').disabled=true;try{await Bao.test(mySub);drawPush('Đã gửi. Thông báo sẽ hiện sau vài giây.')}catch(e){drawPush('Chưa gửi được. Hãy thử lại sau ít phút. Mã lỗi: '+e.message)}$('ptest').disabled=false};
 $('poff').onclick=async()=>{const s=mySub;mySub=null;keep('td_plater','1');keep('td_push','');keep('td_want','');await Bao.leave(s).catch(()=>{});await s.unsubscribe().catch(()=>{});drawPush()};
 async function pushStart(){
-  drawPush();if(!canPush||!PUSH_READY)return;
+  drawPush();try{ready=!!await Bao.base()}catch{}
+  drawPush();if(!canPush||!ready)return;
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.viec){want=e.data.viec;goTo()}});
   if(Notification.permission!=='granted')return;
   if(!keep('td_push')){if(keep('td_want'))await pushOn(true);return} // lần trước bật chưa xong thì tự thử lại
   try{const reg=await navigator.serviceWorker.register('sw.js');mySub=await reg.pushManager.getSubscription();
     if(!mySub){await pushOn();return}
-    drawPush();if(Date.now()-keep('td_push')>12*36e5){await Bao.join(mySub);keep('td_push',String(Date.now()))}await Bao.plan()}catch(e){console.warn('thông báo',e.message)}
+    if(!same_(mySub.options.applicationServerKey,bytes(await Bao.key()))){mySub=null;await pushOn(true);return} // máy gửi đã được cài lại
+    drawPush();if(Date.now()-keep('td_push')>12*36e5){await Bao.join(mySub);keep('td_push',String(Date.now()))}}catch(e){console.warn('thông báo',e.message)}
 }
 function start(){
   pushStart();
