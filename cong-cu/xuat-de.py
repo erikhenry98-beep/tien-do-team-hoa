@@ -9,7 +9,7 @@ G=[a.astype(np.float32) for a in np.meshgrid(gx,gy,gz,indexing='ij')]
 from concurrent.futures import ThreadPoolExecutor as T
 with T(4) as e:D=np.concatenate(list(e.map(lambda i:N.full(*[a[i] for a in G]),np.array_split(np.arange(len(gx)),4))))
 F=np.concatenate([D[:,:,:0:-1],D],2);v,f,_,_=marching_cubes(F,0,spacing=(V,V,V));v+=[gx[0],gy[0],-gz[-1]]
-v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),target_count=30000,agg=4)
+v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),target_count=20000,agg=4)
 print('luoi',v.shape,f.shape,time.time()-t)
 S=lambda p:N.full(p[:,0],p[:,1],np.abs(p[:,2]))
 def grad(p,h=.004):return np.stack([S(p+np.eye(3)[i]*h)-S(p-np.eye(3)[i]*h) for i in range(3)],1)
@@ -33,6 +33,7 @@ w=np.exp(-(d-d.min(1,keepdims=True))*24);w[hs<.012]=0;w[hs<.012,ih]=1
 al=(X-.60)*N.KD[0]+(Y-1.53)*N.KD[1]-N.KS
 idx=np.argsort(-w,1)[:,:3];ww=np.take_along_axis(w,idx,1);ww[ww<.03]=0;ww/=ww.sum(1,keepdims=True)
 bid=idx+np.where((idx>=5)&(v[:,2:3]<0),8,0)
+rb=np.clip((1.86-v[:,1])/.14,0,1)*((v[:,0]>1.24)&(v[:,1]<1.86)&(v[:,1]>1.3)&(ww[:,0]>.5));sel=rb>0;bid[sel,0]=3;bid[sel,1]=21;ww[sel]=np.stack([1-rb[sel],rb[sel],0*rb[sel]],1)
 W=np.round(ww*255).astype(int);W[:,0]=255-W[:,1]-W[:,2]
 # chat lieu
 m=np.zeros(len(v),int);m[(hs<.006)]=1
