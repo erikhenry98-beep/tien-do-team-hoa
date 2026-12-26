@@ -103,7 +103,7 @@ function dang(t){const p=goc_(t),z=ZZ(p[0]),dz=(ZZ(p[0]+.05)-z)/.05,ng=tra('ngan
 // ----- một cú máy liền: đuổi theo sau lưng, lượn sang ngang lúc bay qua vực, vòng ra trước khi dê đứng trên đỉnh -----
 // [góc quanh, góc ngẩng, nửa bề ngang khung, độ rộng ống kính, đích dịch x, y, nghiêng]
 const MAY=[[-.2,[-.86,.16,1.62,.80,.40,1.36,.05]],[.45,[-.72,.09,1.66,.77,.36,1.34,.03]],[.93,[-.42,-.07,1.84,.72,.24,1.36,-.04]],[1.28,[-.12,-.15,2.02,.68,.16,1.34,-.02]],[1.72,[.12,-.12,1.92,.65,.20,1.38,.04]],[2.2,[.33,-.12,1.82,.60,.26,1.50,.02]],[2.65,[.50,-.11,1.80,.56,.30,1.66,0]],[3.05,[.57,-.10,1.88,.55,.30,1.74,-.01]]];
-function may(t,ty){const[az,el,hw,f,dx,dy,ng]=noi(MAY,t),d=[tra('cx',t)+dx,tra('cy',t)+dy,0],D=max(hw/(f*ty),max(hw,1.55)*.97/f);
+function may(t,ty){const[az,el,hw,f,dx,dy,ng]=noi(MAY,t),d=[tra('cx',t)+dx,tra('cy',t)+dy,0],D=max(hw/(f*ty),(ty<1?max(hw,1.55)*.97:2.1)/f);
   let e=cong(d,[sin(az)*cos(el),sin(el),cos(az)*cos(el)],D);
   const r=.010,n=(a,b)=>sin(t*a+b)*.6+sin(t*a*1.73+b*2)*.4,x=t>T4?exp(-(t-T4)*7)*.075*tron(0,.06,t-T4):0,y=t>T2?exp(-(t-T2)*9)*.03*tron(0,.06,t-T2):0,s=(x+y)*sin(t*36);
   e=cong(e,[n(7,0)*r,n(6,2)*r+s,n(5,4)*r]);const dd=cong(d,[n(6,1)*r,n(8,3)*r+s*.8,0]);const g=cao(e[0],e[2])+.45;e[1]=e[1]>g+.5?e[1]:g+.5*exp(min(0,e[1]-g-.5)/.5);

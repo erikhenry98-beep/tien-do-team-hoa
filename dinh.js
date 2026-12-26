@@ -1,7 +1,7 @@
 // Phim ngắn 3 giây mùa Tết: dê (linh vật năm Đinh Mùi 2027) chinh phục đỉnh núi. mua.js gọi window.phim().
 // Phần dựng phim ở dinh-may.js, chạy trong Web Worker nếu trình duyệt hỗ trợ.
 (()=>{
-const MAY='dinh-may.js?v=1',DE='de.bin.gz?v=2';
+const MAY='dinh-may.js?v=2',DE='de.bin.gz?v=2';
 let dang=false;
 window.phim=()=>{
   if(dang)return;dang=true;

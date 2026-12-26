@@ -70,7 +70,7 @@ function doi(){const m=nay();if(m!==mua){mua=m;ds=[];root.dataset.mua=m;
 // phim ngắn 3 giây khi mở trang, và khi quay lại sau hơn 5 phút: Noel dùng bay.js, Tết dùng dinh.js
 const chao=()=>{if(mua==='thuong'||it.matches||!document.body||document.hidden)return;const tet=mua==='tet',goi=()=>tet?window.phim?.():window.bay?.();
   if(tet?window.phim:window.bay)return void goi();
-  const s=document.createElement('script');s.src=tet?'dinh.js?v=2':'bay.js?v=2';s.onload=goi;document.head.append(s)};
+  const s=document.createElement('script');s.src=tet?'dinh.js?v=3':'bay.js?v=2';s.onload=goi;document.head.append(s)};
 let di=0;
 doi();
 document.addEventListener('DOMContentLoaded',()=>{doi();chao()});
