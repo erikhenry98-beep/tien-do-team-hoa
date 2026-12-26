@@ -1,6 +1,8 @@
 // Hoạt ảnh 3D bay 3 giây khi vào trang: ông già Noel cưỡi tuần lộc. Phần Tết nằm ở dinh.js.
 // Tự vẽ bằng WebGL, không cần thư viện. mua.js gọi window.bay().
+// Tệp này chạy hai nơi: trong trang (tạo khung vẽ) và trong Web Worker (vẽ), để trang đang tải cũng không làm hình khựng.
 (()=>{
+const TEP=typeof document==='undefined'?'':document.currentScript.src;
 const DAI=3,FOV=.42; // số giây, tan của nửa góc nhìn dọc
 const {sin,cos,PI,hypot,min,max,random}=Math;
 
@@ -80,25 +82,20 @@ vec3 k=C*(d*vec3(1.02,.98,.9)+(.5+.5*n.y)*.16*vec3(.8,.9,1.2)+.1)+s+r*(.35+.65*C
 const VT=`attribute vec4 p;attribute vec4 c;uniform mat4 P;varying vec4 C;void main(){gl_Position=P*vec4(p.xyz,1.);gl_PointSize=p.w/gl_Position.w;C=c;}`;
 const FT=`precision mediump float;varying vec4 C;void main(){float d=length(gl_PointCoord-.5)*2.;float a=(smoothstep(1.,.0,d)*.55+smoothstep(.38,.2,d))*C.a;gl_FragColor=vec4(C.rgb*a,a*.55);}`;
 
-let dang=false;
-window.bay=()=>{
-  if(dang)return false;
-  const cv=document.createElement('canvas');cv.id='bay';cv.setAttribute('aria-hidden','true');
-  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none';
+const ve=(cv,k,xong)=>{ // k: cỡ khung w, h, dpr
   const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
   if(!gl)return false;
   const ct=(v,f)=>{const p=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)}gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
   const p1=ct(VS,FS),p2=ct(VT,FT);if(!p1||!p2)return false;
-  dang=true;
   const u=(p,n)=>gl.getUniformLocation(p,n),at=(p,n)=>gl.getAttribLocation(p,n);
   const U={M:u(p1,'M'),P:u(p1,'P'),A:u(p1,'A'),P2:u(p2,'P')},A=['p','n','c'].map(n=>at(p1,n)),B=['p','c'].map(n=>at(p2,n));
   const ds=noel().map(({l,m})=>{const v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l.v),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(l.i),gl.STATIC_DRAW);return{v,i,n:l.i.length,m}});
   const bt=gl.createBuffer();
   let W,H,P,ty,s;
-  const co=()=>{s=min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*s;cv.height=H*s;gl.viewport(0,0,cv.width,cv.height);ty=W/H;
+  const co=()=>{s=min(k.dpr,2);W=k.w;H=k.h;cv.width=W*s;cv.height=H*s;gl.viewport(0,0,cv.width,cv.height);ty=W/H;
     P=new Float32Array([1/(FOV*ty),0,0,0,0,1/FOV,0,0,0,0,-1.002,-1,0,0,-.2002,0])};
-  co();addEventListener('resize',co);
+  co();
   const DAI_VAT=3,be=()=>min(1,H*.8/W);
   const cho=(t)=>{const[x,y,k]=cat(DUONG,t),d=DAI_VAT/(k*be()*2*FOV*ty);return[x*d*FOV*ty,y*d*FOV,-d]};
   // chia đều quãng đường trên màn hình để tốc độ không giật
@@ -106,7 +103,7 @@ window.bay=()=>{
   const deu=q=>{const m=q*moc[240];let i=1;while(i<240&&moc[i]<m)i++;return(i-1+(m-moc[i-1])/(moc[i]-moc[i-1]||1))/240};
   const hat=[],MAU=[[1,.85,.4],[1,1,1],[.65,.85,1]];
   let t=0,cu=0,nghieng=0,huong=null;
-  const dung=()=>{removeEventListener('resize',co);cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext();dang=false};
+  const dung=()=>{gl.getExtension('WEBGL_lose_context')?.loseContext();xong()};
   const khung=now=>{
     const dt=cu?min(.05,(now-cu)/1000):0;cu=now;t+=dt;if(t>=DAI||gl.isContextLost())return dung();
     const q=deu(t/DAI),e=.04,p=cho(q),a=cho(max(0,q-e)),b=cho(min(1,q+e)),g=chuan([b[0]-a[0],(b[1]-a[1])*.7,(b[2]-a[2])*.8]);
@@ -129,5 +126,18 @@ window.bay=()=>{
     if(m.length){gl.useProgram(p2);gl.uniformMatrix4fv(U.P2,false,P);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,bt);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m),gl.DYNAMIC_DRAW);
       B.forEach((i,k)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,k*16)});gl.drawArrays(gl.POINTS,0,m.length/8);B.forEach(i=>gl.disableVertexAttribArray(i));gl.depthMask(true)}
     requestAnimationFrame(khung)};
-  document.body.append(cv);requestAnimationFrame(khung);return true};
+  requestAnimationFrame(khung);return co};
+if(typeof document==='undefined'){let k,co;
+  onmessage=({data:d})=>{if(d.cv){k=d.k;co=ve(d.cv,k,()=>postMessage(0));if(!co)postMessage(0)}else if(co){Object.assign(k,d.k);co()}};return}
+let dang=false;
+window.bay=()=>{
+  if(dang)return false;dang=true;
+  const cv=document.createElement('canvas');cv.id='bay';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none';
+  const co=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1}),k=co();let tho,lai;
+  const doi=()=>{Object.assign(k,co());tho?tho.postMessage({k}):lai()};
+  const xong=()=>{removeEventListener('resize',doi);cv.remove();tho?.terminate();dang=false};
+  if(window.Worker&&cv.transferControlToOffscreen){tho=new Worker(TEP);tho.onmessage=tho.onerror=xong;const c=cv.transferControlToOffscreen();tho.postMessage({cv:c,k},[c])}
+  else{lai=ve(cv,k,xong);if(!lai){dang=false;return false}}
+  document.body.append(cv);addEventListener('resize',doi);return true};
 })();

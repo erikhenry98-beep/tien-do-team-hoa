@@ -10,3 +10,5 @@ Trang theo dõi công việc và báo cáo của Team Hoa, đồng bộ theo th�
 ## Giao diện theo mùa
 
 `mua.js` tự đổi theo giờ Việt Nam: Noel đến hết 27/12/2026, Tết đến hết 19/02/2027, từ 20/02/2027 trở lại bình thường. `bay.js` (Noel) và `dinh.js` cùng `dinh-may.js` (Tết, chạy trong Web Worker, kèm hình khối `de.bin.gz`) là hoạt ảnh 3D 3 giây khi vào trang (WebGL, tự viết). Công cụ nặn con dê nằm trong `cong-cu/`. Xem trước bằng `?mua=noel`, `?mua=tet`, `?mua=thuong`.
+
+Xem phim Tết chạy bao nhiêu hình mỗi giây trên một máy: mở trang với `?mua=tet&do`. Phim có 5 mức nét, tự chọn mức cao nhất còn kịp nhịp màn hình (60, 90 hay 120 Hz).
