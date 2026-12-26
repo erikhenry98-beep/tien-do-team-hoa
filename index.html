@@ -40,6 +40,8 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 #pct small{font-size:.45em;letter-spacing:0}
 .facts{display:flex;flex-wrap:wrap;gap:6px 26px}
 .facts b{font:700 28.6px/1 "Space Grotesk",Inter,sans-serif;margin-right:6px}
+.facts button{border:0;min-height:44px;padding:0 6px;margin:0 -6px;text-align:left}.facts button:after,.more .sm:after{content:"›";margin-left:7px;opacity:.75}.facts button:hover,.more:hover strong,.more:hover .top span{text-decoration:underline}
+#pct{border:0;padding:0;text-align:left;min-height:0;align-self:start;color:inherit}
 #side{max-width:660px;width:100%}
 .bars{display:grid;gap:16px;margin-top:20px}
 .bars div.top{display:flex;justify-content:space-between;gap:12px}
@@ -69,6 +71,14 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 .sorting .row{transition:transform .16s}.sorting .row.held{transition:none;position:relative;z-index:2;background:var(--bg);box-shadow:0 0 0 2px var(--ink);border-radius:6px}
 .sorting{user-select:none;-webkit-user-select:none}
 .row.new{animation:f 2.4s}@keyframes f{0%,40%{background:var(--field)}}
+#q{scroll-margin-top:14px}#found{padding-bottom:24px;min-height:100dvh}#found>p{padding:6px 0 12px}
+.ct{display:block;width:100%;height:auto;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;line-height:1.45}.ct:hover strong{text-decoration:underline}
+.ct strong{font-weight:600;overflow-wrap:anywhere}.ct>span{display:block;overflow-wrap:anywhere}.ct .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ct .hd .pill{flex:none}
+.ct .say{border-left:3px solid var(--ink);padding-left:10px;margin:6px 0;white-space:pre-line}mark{background:var(--field);color:var(--fink);border-radius:3px;box-shadow:0 0 0 1px var(--fink)}
+#info{height:min(94dvh,900px)}#info[open]{display:flex;flex-direction:column}#info .top{padding:16px 20px 0;border-bottom:1px solid var(--line)}#info .top>div:first-child{display:flex;align-items:center;gap:10px}#info h2{margin-right:auto;outline:0;font-size:22px}#info .top button{white-space:nowrap;padding:0 12px}#info .chips{padding:12px 0}
+#ibody{overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 32px;flex:1}#ibody h3{font-size:18.7px;margin:22px 0 10px}#ibody h3:first-child{margin-top:0}#ibody .tb{margin-bottom:8px}
+.day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 10px}.day time{padding-top:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.bars .more{display:block;border:0;padding:0;width:100%;text-align:left;border-radius:3px}#kpis button{border:0;border-radius:0;padding:22px 20px;text-align:left}
 .empty{padding:clamp(28px,6vw,72px) 0;max-width:36em;border-top:1px solid var(--line);display:grid;gap:14px;justify-items:start}
 .empty div{display:flex;flex-wrap:wrap;gap:10px}
 #demo{background:var(--ink);color:var(--bg)}
@@ -78,7 +88,6 @@ main{padding-bottom:64px}
 #rtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:24px 0}
 #rtop h2{margin-right:auto;font-size:clamp(30.8px,4.4vw,44px)}
 #kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);color:var(--fink);margin:16px 0 36px}
-#kpis div{padding:22px 20px}
 #kpis b{display:block;font:700 clamp(44px,6.6vw,74.8px)/1 "Space Grotesk",Inter,sans-serif}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(24px,4vw,64px)}
 .list{list-style:none;padding:0;margin:14px 0 0}
@@ -128,7 +137,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--bar)}
 header .in{padding-block:8px 0;gap:0 12px}header h1{font-size:19.8px}nav{order:3;gap:0}nav a{padding:0 7px}#clock{order:4;margin:0 0 6px auto;padding-inline:7px}
 #hero{grid-template-columns:1fr}#hero>div{padding-block:16px}
 #big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}#big>p,#pct{grid-column:1}#pct{font-size:88px;white-space:nowrap}#pct.full{font-size:66px}
-#facts{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:auto auto;justify-content:end;gap:5px 8px;align-items:baseline;font-size:15px;line-height:1.25}#facts span{display:contents}#facts b{font-size:21px;margin:0;text-align:right}
+#facts{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:auto auto;justify-content:end;gap:5px 8px;align-items:baseline;font-size:15px;line-height:1.25}#facts{gap:0 8px!important}#facts button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;min-height:33px;align-items:center;padding:0;margin:0;line-height:1.2}#facts button:after{display:none}#facts button span{white-space:nowrap;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px}#facts b{font-size:21px;margin:0;text-align:right}
 #kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
 #tools{grid-template-columns:1fr 1fr}#tools #q,#tools #add,#tools #sort{grid-column:1/-1}#tools #add{order:-1}
 .row{grid-template-columns:44px minmax(0,1fr) auto}.row .prog{grid-column:2/-1;grid-row:3}.row .grip{grid-column:1;grid-row:3}
@@ -145,11 +154,12 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <div id="demo" hidden><div class="in"><span>Đang xem dữ liệu mẫu. Thay đổi ở đây không được lưu.</span><button id="undemo">Thoát xem thử</button></div></div>
 <main>
 <section id="work">
-  <div id="hero"><div id="big"><p>Tiến độ trung bình</p><div id="pct" class="num">–</div><div class="facts" id="facts"></div></div>
+  <div id="hero"><div id="big"><p>Tiến độ trung bình</p><button id="pct" class="num" data-i="tb" aria-label="Xem cách tính tiến độ trung bình">–</button><div class="facts" id="facts"></div></div>
   <div id="side"><h2>Theo nhóm việc</h2><div class="bars" id="groups"></div></div></div>
   <div class="in">
     <div id="pbar" hidden><p><b>Bật thông báo trên máy này?</b> Bạn sẽ biết ngay khi có cập nhật mới, và được nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.</p><button class="main" id="pon">Bật thông báo</button><button id="plater">Để sau</button><p id="pwhy" role="status" hidden></p></div>
-    <div id="tools"><input id="q" type="search" placeholder="Tìm việc, người, nhóm" aria-label="Tìm"><select id="who" aria-label="Người phụ trách"></select><select id="cls" aria-label="Phân loại"></select><select id="sort" aria-label="Sắp xếp"><option value="rank">Độ ưu tiên</option><option value="due">Hạn gần nhất</option><option value="new">Mới cập nhật</option><option value="low">Tiến độ thấp nhất</option></select><button id="add" class="main">Thêm việc</button></div>
+    <div id="tools"><input id="q" type="search" placeholder="Tìm mã, người, size, ghi chú" aria-label="Tìm" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="who" aria-label="Người phụ trách"></select><select id="cls" aria-label="Phân loại"></select><select id="sort" aria-label="Sắp xếp"><option value="rank">Độ ưu tiên</option><option value="due">Hạn gần nhất</option><option value="new">Mới cập nhật</option><option value="low">Tiến độ thấp nhất</option></select><button id="add" class="main">Thêm việc</button></div>
+    <div id="found" hidden></div>
     <div class="chips" id="chips" role="group" aria-label="Lọc trạng thái"></div>
     <div id="rows"></div><div id="none"></div>
   </div>
@@ -189,17 +199,18 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
     <div id="pics"></div><div class="pick" id="picbtn"><button type="button" id="cam">Chụp ảnh</button><button type="button" id="gal">Chọn ảnh có sẵn</button></div>
     <span class="sm soft" id="picmsg" role="status"></span>
     <input id="camf" type="file" accept="image/*" capture="environment" hidden><input id="galf" type="file" accept="image/*" multiple hidden></div>
-  <label id="stepbox" hidden>Công đoạn đang làm<select id="step"></select></label>
+  <label id="stepbox" hidden><span id="stepl">Công đoạn đang làm</span><select id="step"></select></label>
   <label class="h">Nhóm việc<input id="group" list="grps" maxlength="80" autocomplete="off"></label>
   <label class="h">Hạn<input id="due" type="date"></label>
   <label><span>Tiến độ: <b id="pv">0%</b></span><input id="progress" type="range" min="0" max="100" step="5" value="0"></label>
-  <label>Ghi chú cho lần cập nhật này<textarea id="note" rows="2" lang="vi" autocapitalize="sentences" placeholder="Đã làm gì, cần sửa gì"></textarea></label>
+  <label><span id="notel">Ghi chú cho lần cập nhật này</span><textarea id="note" rows="2" lang="vi" autocapitalize="sentences" placeholder="Đã làm gì, cần sửa gì"></textarea></label>
   <div><label class="chk"><input id="telex" type="checkbox"><span>Bàn phím không ra dấu? Bật gõ Telex của trang</span></label><span class="sm soft" id="telexh" hidden>Gõ "caapj nhaatj" rồi bấm dấu cách, chữ thành "cập nhật".</span></div>
   <label>Người cập nhật<select id="me"></select></label>
   <div class="acts"><button class="main" id="save" type="submit">Lưu</button><button type="button" id="cancel">Đóng</button><button type="button" id="del">Xóa việc</button></div>
   <div id="hist"></div>
   <datalist id="grps"></datalist>
 </form></dialog>
+<dialog id="info" aria-labelledby="it"><div class="top"><div><h2 id="it" tabindex="-1"></h2><button id="icopy">Sao chép</button><button id="iclose">Đóng</button></div><div class="chips" id="itabs" role="group" aria-label="Chọn mục"></div></div><div id="ibody"></div></dialog>
 <dialog id="view" aria-label="Xem ảnh"><img alt="Ảnh truyền In"><button type="button">Đóng</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
@@ -232,7 +243,7 @@ const when=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit
 const late=t=>t.status!=='done'&&days(t.due)<0&&t.due!=='';
 const avg=a=>a.length?Math.round(a.reduce((s,t)=>s+t.progress,0)/a.length):0;
 const uniq=k=>[...new Set(tasks.map(t=>t[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-const state=l=>(ST[l.s]||'')+(l.k?' ('+l.k+')':'')+(l.x?', đã truyền In':'')+(+l.ph?`, thêm ${+l.ph} ảnh`:'')+(typeof l.z==='string'&&l.z?', '+l.z:''),stepOf=t=>t.status==='doing'?t.step:'';
+const state=l=>(ST[l.s]||'')+(l.k?' ('+l.k+')':'')+(l.x?', đã truyền In':'')+(+l.ph?`, thêm ${+l.ph} ảnh`:'')+(typeof l.z==='string'&&l.z?', '+l.z:''),stepOf=t=>t.status==='doing'||t.status==='blocked'?t.step:'';
 const fill=(i,a,v,none)=>{$(i).innerHTML=['',...new Set(v?[...a,v]:a)].map(o=>`<option value="${esc(o)}">${esc(o||none)}</option>`).join('');$(i).value=v};
 // owner là một chuỗi, nhiều người cách nhau bằng dấu phẩy.
 const people=t=>t.owner.split(',').map(x=>x.trim()).filter(Boolean);
@@ -271,6 +282,8 @@ function lotDiff(o,v){
   for(const[k,name_]of LOTS){const A=o.lots[k]||NOLOT,B=v.lots[k]||NOLOT,r=obj(obj(o.raw)[k]),p={};
     const z=sizeDiff(A.size.join(','),B.size.join(','),obj(r.sizes)),y=sizeDiff(A.done.join(','),B.done.join(','),obj(r.printed)),un=y.cut.filter(x=>B.size.includes(x));
     if(Object.keys(z.put).length)p.sizes=z.put;if(Object.keys(y.put).length)p.printed=y.put;
+    // giờ và người đánh dấu truyền In của từng size
+    if(y.add.length||y.cut.length)p.at=Object.fromEntries([...y.add.map(x=>[sizeKey(x),{t:Date.now(),by:me}]),...y.cut.map(x=>[sizeKey(x),null])]);
     if((+r.total||0)!==B.total)p.total=B.total||null;if((r.on===true)!==!!B.on)p.on=B.on||null;
     if(r.xong!=null)p.xong=null; // dấu cả lô của bản cũ, không dùng nữa
     if(Object.keys(p).length)put[k]=p;
@@ -316,10 +329,10 @@ const store={
   async photos(id){if(demo)return demoPics[id]||{};
     return Promise.race([root.child('photos/'+id).once('value').then(q=>q.val()||{}),new Promise((_,no)=>setTimeout(no,20000,Error('slow')))])}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const entry=(s,p,n,k,x,ph,z)=>({[newId()]:{t:Date.now(),s,p,...(x&&s==='done'?{x:true}:{}),...(ph?{ph}:{}),...(z?{z:z.slice(0,300)}:{}),k:s==='doing'&&k||'',n:n||'',by:me}});
+const entry=(s,p,n,k,x,ph,z)=>({[newId()]:{t:Date.now(),s,p,...(x&&s==='done'?{x:true}:{}),...(ph?{ph}:{}),...(z?{z:z.slice(0,300)}:{}),k:(s==='doing'||s==='blocked')&&k||'',n:n||'',by:me}});
 const writable=()=>demo||loaded;
 
-const bar=(n,p,x='')=>`<div><div class="top"><span>${esc(n)}</span><b>${p}%</b></div><div class="track"><i style="width:${p}%"></i></div>${x?`<div class="sm soft">${x}</div>`:''}</div>`;
+const bar=(n,p,x='',i='')=>`<${i?`button class="more" data-i="${esc(i)}"`:'div'}><div class="top"><span>${esc(n)}</span><b>${p}%</b></div><div class="track"><i style="width:${p}%"></i></div>${x?`<div class="sm soft">${x}</div>`:''}</${i?'button':'div'}>`;
 const dueText=t=>{if(!t.due)return'';const n=days(t.due);if(t.status==='done')return'Hạn '+dm(t.due);return n<0?'Hạn '+dm(t.due):n===0?'Hạn hôm nay':n===1?'Hạn ngày mai':'Hạn '+dm(t.due)};
 const pill=t=>late(t)?`<span class="pill hot">Quá hạn ${-days(t.due)} ngày</span>`:t.status==='blocked'?'<span class="pill hot">Đang vướng</span>':t.sent?'<span class="pill in">✓ Đã truyền In</span>':`<span class="pill">${ST[t.status]}</span>`;
 const canDrag=t=>$('sort').value==='rank'&&t.status!=='done'&&writable();
@@ -345,9 +358,9 @@ function render(){
   const n=tasks.length,done=tasks.filter(t=>t.status==='done').length,l=tasks.filter(late).length,b=tasks.filter(t=>t.status==='blocked').length;
   const F=fileSum();
   $('pct').className='num'+(n&&avg(tasks)===100?' full':'');$('pct').innerHTML=n?avg(tasks)+'<small>%</small>':'0<small>%</small>';
-  $('facts').innerHTML=[[done+'/'+n,'việc xong'],[l,'quá hạn'],[b,'đang vướng'],...(F.all?[[F.n+'/'+F.all,'file đã truyền'],...(F.doing?[[F.doing,'file đang làm']]:[]),[F.left,'file còn lại']]:[])].map(x=>`<span><b>${x[0]}</b>${x[1]}</span>`).join('');
+  $('facts').innerHTML=[[done+'/'+n,'việc xong','xong'],[l,'quá hạn','han'],[b,'đang vướng','vuong'],...(F.all?[[F.n+'/'+F.all,'file đã truyền','truyen'],[F.doing,'file đang làm','lam'],[F.left,'file còn lại','con']]:[])].map(x=>`<button data-i="${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('');
   const gs=[...uniq('group'),''].map(g=>[g||'Chưa phân nhóm',tasks.filter(t=>t.group===g)]).filter(g=>g[1].length);
-  $('groups').innerHTML=gs.length?gs.slice(0,6).map(([g,a])=>bar(g,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong`)).join('')+(gs.length>6?`<p class="soft">và ${gs.length-6} nhóm khác</p>`:''):'<p class="soft">Mỗi nhóm việc sẽ có một thanh tiến độ ở đây.</p>';
+  $('groups').innerHTML=gs.length?gs.slice(0,6).map(([g,a])=>bar(g,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong`,'nhom|'+g)).join('')+(gs.length>6?`<p class="soft">và ${gs.length-6} nhóm khác</p>`:''):'<p class="soft">Mỗi nhóm việc sẽ có một thanh tiến độ ở đây.</p>';
   const w=$('who'),cur=w.dataset.v??w.value,os=owners();
   const wh='<option value="">Mọi người</option>'+os.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
   if(w._h!==wh){w._h=wh;w.innerHTML=wh}
@@ -359,8 +372,8 @@ function render(){
   const chips=[['all','Tất cả',n],['doing',ST.doing,0],['todo',ST.todo,0],['blocked',ST.blocked,0],['late','Quá hạn',l],['done',ST.done,0],['sent','Đã truyền In',0],['left','Còn file chưa truyền',0]];
   const ch=$('chips'),chh=chips.map(([k,t,c])=>`<button data-f="${k}" aria-pressed="${k===filter}">${t} ${k==='all'||k==='late'?c:k==='sent'||k==='left'?tasks.filter(x=>k==='sent'?x.sent:files(x)?.rest>0).length:tasks.filter(x=>x.status===k).length}</button>`).join('');
   if(ch._h!==chh){const a=ch.contains(document.activeElement)&&document.activeElement.dataset.f;ch._h=chh;ch.innerHTML=chh;if(a)ch.querySelector(`[data-f=${a}]`).focus()}
-  const q=$('q').value.trim().toLocaleLowerCase('vi'),s=$('sort').value;
-  const list=tasks.filter(t=>pass(t)&&(!w.value||people(t).includes(w.value))&&(!ck||(ck==='batch'?t.batch.split(', ').includes(cw):t[ck]===cw))&&(!q||(t.title+' '+tag(t).join(' ')+' size '+t.size+' '+t.owner+' '+stepOf(t)+' '+t.group).toLocaleLowerCase('vi').includes(q)));
+  const s=$('sort').value;find();
+  const list=tasks.filter(t=>pass(t)&&(!w.value||people(t).includes(w.value))&&(!ck||(ck==='batch'?t.batch.split(', ').includes(cw):t[ck]===cw)));
   list.sort((a,b)=>s==='rank'?(a.status==='done')-(b.status==='done')||byRank(a,b):s==='new'?b.updatedAt-a.updatedAt:s==='low'?a.progress-b.progress:(a.status==='done')-(b.status==='done')||(a.due||'9999').localeCompare(b.due||'9999')||a.createdAt-b.createdAt);
   shown=list;rows(list);
   $('add').disabled=!writable();
@@ -371,9 +384,86 @@ function render(){
     else h=`<div class="empty"><h2>Chưa có việc nào</h2><p>Thêm việc đầu tiên, giao cho một người và đặt hạn. Ai đang mở trang cũng thấy thay đổi ngay.</p><div>${writable()?'<button class="main" data-add>Thêm việc</button>':''}${demo?'':'<button data-demo>Xem thử với dữ liệu mẫu</button>'}</div></div>`;
   }
   if($('none')._h!==h){$('none')._h=h;$('none').innerHTML=h}
+  if($('info').open)drawInfo();
   if(loaded||demo)first=false;
   report();
 }
+// ----- Tìm kiếm: không cần gõ dấu hay chữ hoa, nhiều từ thì phải khớp đủ -----
+const low=x=>String(x).normalize('NFC').toLocaleLowerCase('vi'),bare=x=>low(x).normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+const hit=(x,w,strict)=>strict&&bare(w)!==w?low(x).includes(w):bare(x).includes(bare(w));
+function glow(x,ws){ // tô sáng chỗ khớp; so từng chữ cái đã bỏ dấu để vị trí không lệch
+  const c=[...String(x).normalize('NFC')],b=c.map(y=>bare(y)),on=c.map(()=>false);
+  for(const w of ws.map(bare)){for(let i=0;i<c.length;i++){let j=i,t='';while(j<c.length&&t.length<w.length)t+=b[j++];if(t===w)on.fill(true,i,j)}}
+  let h='';c.forEach((y,i)=>{if(on[i]&&!on[i-1])h+='<mark>';h+=esc(y);if(on[i]&&!on[i+1])h+='</mark>'});return h}
+const facts_=t=>[...tag(t),t.owner||'Chưa giao',t.sent?'Đã truyền In':ST[t.status],stepOf(t),t.group===GROUP?'':t.group,late(t)?'Quá hạn':'',dueText(t)].filter(Boolean);
+function find(){
+  const q=$('q').value.trim(),on=!!q;for(const i of['who','cls','sort','chips','rows','none'])$(i).hidden=on;$('found').hidden=!on;
+  if(!on){$('found')._h=$('found').innerHTML='';return}
+  const ws=low(q).split(/\s+/),look=strict=>{const main=[],note=[];
+    for(const t of tasks){const x=[t.title,...facts_(t),t.size].join(' | '),n=logs(t).filter(l=>typeof l.n==='string'&&l.n);
+      if(ws.every(w=>hit(x,w,strict)))main.push([t]);else{const l=n.find(l=>ws.every(w=>hit(x+' | '+l.n+' | '+by(l.by),w,strict)));if(l)note.push([t,l])}}
+    return[main,note]};
+  let[a,b]=look(true);if(!a.length&&!b.length)[a,b]=look(false);
+  const sz=t=>LOTS.filter(l=>t.lots[l[0]]?.size.some(x=>ws.some(w=>/\d/.test(w)&&hit(x,w)))).map(l=>`${l[1]}: ${t.lots[l[0]].size.filter(x=>ws.some(w=>/\d/.test(w)&&hit(x,w))).map(x=>x+(t.lots[l[0]].done.includes(x)?' đã truyền In':' đang làm')).join(', ')}`).join('. ');
+  const row=([t,l])=>`<button class="ct" data-v="${esc(t.id)}"><span class="hd"><strong>${glow(t.title,ws)}</strong>${pill(t)}</span><span class="sm soft">${facts_(t).map(x=>glow(x,ws)).join(' · ')}</span>${files(t)?`<span class="sm">${files(t).parts.map(([n,f])=>`${n} ${f.n}/${f.all} file đã truyền`).join(' · ')}</span>`:''}${sz(t)?`<span class="sm">${glow(sz(t),ws)}</span>`:''}${l?`<span class="sm say">${glow(l.n,ws)}\n${esc([when(l.t),by(l.by)].filter(Boolean).join(' · '))}</span>`:''}</button>`;
+  const h=`<p role="status">${a.length+b.length?`Tìm thấy <b>${a.length+b.length} việc</b> có “${esc(q)}”`:loaded||demo?`Không có việc nào có “${esc(q)}”. Thử gõ ngắn hơn, ví dụ một phần của mã.`:'Đang tải công việc…'}</p>`+[...a,...b].map(row).join('')+'<button data-x>Xóa tìm kiếm</button>';
+  if($('found')._h!==h){$('found')._h=h;$('found').innerHTML=h}
+}
+// ----- Bảng chi tiết khi bấm vào số liệu -----
+const hm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),dayOf=t=>{const d=ymd(new Date(t)),n=days(d);return(n===0?'Hôm nay, ':n===-1?'Hôm qua, ':'')+dm(d)};
+const luc=t=>{const n=days(ymd(new Date(t)));return hm(t)+(n===0?' hôm nay':n===-1?' hôm qua':' ngày '+dm(ymd(new Date(t))))};
+const span=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' phút':m<1440?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):Math.floor(m/1440)+' ngày'+(Math.floor(m%1440/60)?' '+Math.floor(m%1440/60)+' giờ':'')};
+// Tìm trong nhật ký xem size x của lô k được "thêm size" hay "đã truyền In" lúc nào, do ai
+function inLog(t,k,x,verb){
+  const nm=LOTS.find(l=>l[0]===k)[1];
+  for(const l of logs(t))for(const g of by(l.z).split('. ')){const h=LOTS.find(y=>g.startsWith(y[1]+': '));if(h&&h[1]!==nm)continue;
+    const m=(h?g.slice(nm.length+2):g).split(/, (?=thêm|bỏ|đã|tổng)/).find(y=>y.startsWith(verb+' '));if(m&&m.slice(verb.length+1).split(', ').includes(x))return{t:+l.t,by:by(l.by)}}
+  return null}
+const added=(t,k,x)=>{const l=logs(t).at(-1);return inLog(t,k,x,'thêm size')||{t:t.createdAt,by:l?by(l.by):''}};
+// Bản mới lưu giờ từng size ở at; dữ liệu cũ thì suy từ nhật ký
+function sentAt(t,k,x){const a=obj(obj(t.raw[k]).at)[sizeKey(x)];if(a&&+a.t)return{t:+a.t,by:by(a.by)};
+  const l=inLog(t,k,x,'đã truyền In');if(l)return l;const s=added(t,k,x).t,d=logs(t).reverse().find(y=>y.x&&y.t>=s);return d?{t:+d.t,by:by(d.by)}:{t:0,by:''}}
+const prio=t=>{const i=tasks.filter(x=>x.status!=='done').indexOf(t);return i<0?'':'Ưu tiên số '+(i+1)};
+const lotKey=n=>LOTS.find(l=>l[1]===n)[0],line=(...a)=>a.filter(Boolean).map(esc).join(' · ');
+const ct=(t,body,x='',lo='')=>`<button class="ct" data-v="${esc(t.id)}"${lo?` data-l="${lo}"`:''}><span class="hd"><strong>${esc(t.title)}</strong>${x}</span>${body.filter(Boolean).map(y=>y.startsWith('<span')?y:`<span class="sm">${y}</span>`).join('')}</button>`;
+const soft=x=>x&&`<span class="sm soft">${x}</span>`,said=(n,l)=>`<span class="sm say">${esc(n)}${l?`\n${line(when(l.t),by(l.by))}`:''}</span>`;
+const who_=t=>soft(line(...tag(t),t.owner||'Chưa giao',npic(t)?npic(t)+' ảnh':'')),noteOf=t=>{const l=logs(t).find(l=>l.n);return l?said(l.n,l):''};
+const lotLines=t=>(files(t)?.parts||[]).map(([l,f])=>`<b>${l}</b>: ${esc(lotText(f))}`),sect=(h,a,none='')=>a.length?`<h3>${h}</h3>${a.join('')}`:none&&`<h3>${h}</h3><p class="soft">${none}</p>`;
+const every=()=>tasks.flatMap(t=>(files(t)?.parts||[]).map(([n,f])=>({t,n,f,k:lotKey(n)}))); // từng lô của từng mã
+const lotSum=()=>lotTable(LOTS.map(l=>[l[1],addUp(every().filter(x=>x.n===l[1]).map(x=>x.f))]).filter(x=>x[1].all),'Tổng cộng');
+const openCt=t=>ct(t,[soft(line(prio(t),t.owner||'Chưa giao',stepOf(t),dueText(t))),`Tiến độ ${t.progress}%`,...lotLines(t)],pill(t));
+const INFO={
+  xong:['Việc xong',()=>{const a=tasks.filter(t=>t.status==='done').sort((x,y)=>y.doneAt-x.doneAt);
+    return sect(`Đã xong (${a.length})`,a.map(t=>{const l=logs(t).find(l=>l.s==='done');return ct(t,[who_(t),t.doneAt?`Xong lúc ${luc(t.doneAt)}${l&&by(l.by)?', '+esc(by(l.by))+' cập nhật':''}`:'',t.doneAt&&t.createdAt&&t.doneAt>t.createdAt?`Từ lúc tạo tới lúc xong: ${span(t.doneAt-t.createdAt)}`:'',...lotLines(t),noteOf(t)],pill(t))}),'Chưa có việc nào xong.')
+      +sect(`Chưa xong (${tasks.length-a.length})`,tasks.filter(t=>t.status!=='done').map(openCt))}],
+  han:['Quá hạn',()=>{const on=tasks.filter(t=>t.status!=='done'),a=on.filter(late).sort((x,y)=>x.due.localeCompare(y.due)),so=on.filter(t=>t.due&&!late(t)).sort((x,y)=>x.due.localeCompare(y.due)),no=on.filter(t=>!t.due);
+    return sect(`Đang quá hạn (${a.length})`,a.map(t=>ct(t,[`<b class="sm">${prio(t)}</b>`,`Hạn ${dm(t.due)}, trễ ${-days(t.due)} ngày`,who_(t),`${esc(ST[t.status])}${stepOf(t)?' ('+esc(stepOf(t))+')':''}, ${t.progress}%`,...lotLines(t),noteOf(t)],pill(t))),'Không có mã nào quá hạn.')
+      +sect(`Sắp tới hạn (${so.length})`,so.map(t=>ct(t,[`${prio(t)}. ${dueText(t)}${days(t.due)>1?`, còn ${days(t.due)} ngày`:''}`,who_(t),`Tiến độ ${t.progress}%`])))
+      +(no.length?`<h3>Chưa đặt hạn (${no.length})</h3><p class="sm soft">Mã chưa có hạn thì trang không biết khi nào là trễ. Bấm vào mã để đặt hạn.</p>${no.map(t=>ct(t,[`${prio(t)}, ${t.progress}%`,who_(t)])).join('')}`:'')}],
+  vuong:['Đang vướng',()=>{const a=tasks.filter(t=>t.status==='blocked');
+    return sect(`Đang vướng (${a.length})`,a.map(t=>{const g=[];for(const l of logs(t)){if(l.s!=='blocked')break;g.push(l)}const n=g.find(l=>l.n),s=g.at(-1);
+      return ct(t,[`<b class="sm">Vướng ở: ${esc(t.step||'chưa ghi công đoạn')}</b>`,n?said(n.n,n):soft('Chưa ghi lý do. Bấm vào để ghi rõ đang vướng gì.'),s?`Vướng từ ${luc(s.t)}, đã ${span(Date.now()-s.t)}`:'',soft(line(prio(t),...tag(t),t.owner||'Chưa giao',dueText(t))),...lotLines(t)],pill(t))}),'Không có mã nào đang vướng. Khi bị vướng, mở mã đó, chọn trạng thái Đang vướng và ghi lý do.')}],
+  truyen:['File đã truyền',()=>{const m=new Map;for(const{t,n,f,k}of every())for(const x of f.on){const a=sentAt(t,k,x),i=[t.id,k,Math.floor(a.t/6e4),a.by].join();if(!m.has(i))m.set(i,{t,n,k,a,z:[]});m.get(i).z.push(x)}
+    const g=[...m.values()].sort((x,y)=>y.a.t-x.a.t),d=[...new Set(g.map(x=>x.a.t?dayOf(x.a.t):''))];
+    return(every().length?lotSum():'')+(d.map(y=>{const b=g.filter(x=>(x.a.t?dayOf(x.a.t):'')===y);return`<h3>${y||'Chưa rõ giờ'} (${b.reduce((c,x)=>c+x.z.length,0)} file)</h3>${b.map(x=>`<div class="day"><time>${x.a.t?hm(x.a.t):''}</time>${ct(x.t,[`<b class="sm">${x.n}, ${x.z.length} file</b>`,esc(x.z.join(', ')),soft(line(x.a.by&&x.a.by+' cập nhật',npic(x.t)?npic(x.t)+' ảnh truyền In':''))],'',x.k)}</div>`).join('')}`}).join('')||'<p class="soft">Chưa có file nào được truyền In.</p>')}],
+  lam:['File đang làm',()=>{const a=every().filter(x=>x.f.doing),o=tasks.filter(t=>t.status==='doing'&&!files(t)?.doing);
+    return sect(`Đang làm (${a.reduce((c,x)=>c+x.f.doing,0)} file)`,a.map(({t,n,f,k})=>{const s=added(t,k,f.off[0]);return ct(t,[`<b class="sm">${n}, ${f.doing}/${f.all} file: ${esc(f.off.join(', '))}</b>`,`${t.status==='doing'?esc(stepOf(t)||'Chưa chọn công đoạn'):esc(ST[t.status])}, tiến độ ${t.progress}%`,soft(line(prio(t),t.kind,t.owner||'Chưa giao',dueText(t))),s.t?`Bắt đầu lúc ${luc(s.t)}`:'',noteOf(t)],'',k)}),'Không có file nào đang làm.')
+      +(o.length?`<h3>Mã đang làm nhưng chưa chọn size (${o.length})</h3><p class="sm soft">Bấm vào mã để thêm size đang làm, số liệu sẽ đúng hơn.</p>${o.map(openCt).join('')}`:'')}],
+  con:['File còn lại',()=>{const a=every().filter(x=>x.f.left).sort((x,y)=>(x.t.status==='done')-(y.t.status==='done')||byRank(x.t,y.t));
+    return sect(`Chưa làm (${a.reduce((c,x)=>c+x.f.left,0)} file)`,a.map(({t,n,f,k})=>ct(t,[`<b class="sm">${n}: còn ${f.left}/${f.all} file chưa chọn size</b>`,f.n?`Đã truyền In ${f.n}: ${esc(f.on.join(', '))}`:'',f.doing?`Đang làm ${f.doing}: ${esc(f.off.join(', '))}`:'',soft(line(prio(t),t.kind,t.owner||'Chưa giao',stepOf(t),dueText(t)))],pill(t),k)),'Không còn file nào chưa làm.')
+      +(a.length?'<p class="sm soft">Trang chỉ biết tổng số file, chưa biết là size nào. Bấm vào mã để chọn size khi bắt đầu làm.</p>':'')}],
+  tb:['Tiến độ trung bình',()=>`<p>${avg(tasks)}% là trung bình cộng tiến độ của ${tasks.length} việc.</p>`+sect('Từ thấp đến cao',[...tasks].sort((x,y)=>x.progress-y.progress).map(t=>ct(t,[who_(t),`<b class="sm">${t.progress}%</b>`,...lotLines(t)],pill(t))))]
+};
+let info='';
+const listOf=(h,a)=>{const n=a.filter(t=>t.status==='done').length;return[h,()=>`<p>${a.length} việc, xong ${n}, tiến độ trung bình ${avg(a)}%.</p>`+sect('Chưa xong',a.filter(t=>t.status!=='done').map(openCt))+sect('Đã xong',a.filter(t=>t.status==='done').map(t=>ct(t,[who_(t),...lotLines(t)],pill(t))))]};
+const infoOf=()=>{const[k,x]=info.split('|');return INFO[k]||(k==='nguoi'?listOf(x,tasks.filter(t=>x==='Chưa giao'?!people(t).length:people(t).includes(x))):listOf(x,tasks.filter(t=>(t.group||'Chưa phân nhóm')===x)))};
+function drawInfo(){
+  const[h,f]=infoOf(),b=f(),tb=Object.entries(INFO).filter(([k])=>k!=='tb'&&(fileSum().all||!['truyen','lam','con'].includes(k))).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===info}">${v[0]}</button>`).join('');
+  $('it').textContent=h;if($('itabs')._h!==tb){$('itabs')._h=tb;$('itabs').innerHTML=tb}
+  if($('ibody')._h!==b){const y=$('ibody').scrollTop;$('ibody')._h=b;$('ibody').innerHTML=b;$('ibody').scrollTop=y}
+}
+function openInfo(k){info=k;drawInfo();$('ibody').scrollTop=0;if(!$('info').open){$('info').showModal();$('it').focus()}$('itabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+const infoText=()=>$('it').textContent.toUpperCase()+' ('+when(Date.now())+')\n\n'+$('ibody').innerText.replace(/\t/g,' | ').replace(/\n{3,}/g,'\n\n').trim();
 function data(){
   const from=parse(plus(1-range)).getTime();
   const up=tasks.flatMap(t=>logs(t).filter(l=>l.t>=from).map(l=>({...l,task:t}))).sort((a,b)=>b.t-a.t);
@@ -385,10 +475,10 @@ const lastNote=t=>logs(t).find(l=>l.n)?.n||'';
 function report(){
   const r=data();
   $('range').innerHTML=Object.entries(RANGES).map(([k,v])=>`<button data-r="${k}" aria-pressed="${+k===range}">${v}</button>`).join('');
-  $('kpis').innerHTML=[[r.done.length,'việc hoàn thành'],[r.up.length,'lần cập nhật'],[r.late.length,'đang quá hạn'],[r.blocked.length,'đang vướng']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+  $('kpis').innerHTML=[[r.done.length,'việc hoàn thành','xong'],[r.up.length,'lần cập nhật','log'],[r.late.length,'đang quá hạn','han'],[r.blocked.length,'đang vướng','vuong']].map(x=>`<button data-i="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('');
   const F=fileSum();$('fbox').hidden=!F.all;$('ftot').innerHTML=F.all?lotTable(LOTS.map(l=>[l[1],addUp(tasks.flatMap(t=>files(t)?.parts.filter(x=>x[0]===l[1]).map(x=>x[1])||[]))]).filter(x=>x[1].all),'Tổng cộng'):'';
   $('flist').innerHTML=tasks.map(t=>[t,files(t)]).filter(x=>x[1]).sort((a,b)=>(b[1].rest>0)-(a[1].rest>0)||byRank(a[0],b[0])).map(([t,f])=>bar(t.title,Math.round(f.n/f.all*100),f.parts.map(([l,x])=>`<b>${l}</b>: ${esc(lotText(x))}`).join('<br>'))).join('');
-  $('people').innerHTML=r.people.map(([o,a])=>{const l=a.filter(late).length;return bar(o,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong${l?`, ${l} quá hạn`:''}`)}).join('')||'<p class="soft">Chưa có việc nào.</p>';
+  $('people').innerHTML=r.people.map(([o,a])=>{const l=a.filter(late).length;return bar(o,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong${l?`, ${l} quá hạn`:''}`,'nguoi|'+o)}).join('')||'<p class="soft">Chưa có việc nào.</p>';
   const al=[...new Set([...r.late,...r.blocked])];
   $('alert').innerHTML=al.map(t=>`<li>${late(t)?pill(t)+' ':''}${t.status==='blocked'?'<span class="pill hot">Đang vướng</span> ':''}<b>${esc(t.title)}</b><div class="sm soft">${esc(t.owner||'Chưa giao')} · ${t.progress}%${lastNote(t)?' · '+esc(lastNote(t)):''}</div></li>`).join('')||'<li class="soft">Không có việc quá hạn hay đang vướng.</li>';
   $('log').innerHTML=r.up.slice(0,60).map(l=>`<li><b>${esc(l.task.title)}</b>: ${esc(state(l))}, ${+l.p||0}%${l.n?`<div>${esc(l.n)}</div>`:''}<div class="sm soft">${esc([when(l.t),by(l.by)].filter(Boolean).join(' · '))}</div></li>`).join('')+(r.up.length>60?`<li class="soft">Còn ${r.up.length-60} cập nhật cũ hơn.</li>`:'')||'<li class="soft">Chưa có cập nhật trong khoảng này.</li>';
@@ -408,7 +498,7 @@ function text(){
 // Ô Trạng thái có thêm lựa chọn Đã truyền In; trong dữ liệu đó là Xong kèm sent
 const SENT=['✅ Đã truyền In','sent'],st=()=>$('status').value==='sent'?'done':$('status').value;
 const val=()=>({title:$('title').value.trim(),kind:$('kind').value,lots:formLots(),owner:[...$('owner').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o).join(', '),sent:$('status').value==='sent',group:$('group').value.trim(),step:$('step').value,due:$('due').value,status:st(),progress:+$('progress').value});
-const showStep=()=>{const s=st();$('sent').checked=$('status').value==='sent';$('stepbox').hidden=s!=='doing';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
+const showStep=()=>{const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
 // Mỗi lô trong hộp đang mở: sz là size đã chọn, pr là size đã truyền In. cur là lô đang xem.
 let L={},cur='mau',tapped=false,sz=new Set,pr=new Set;
 function formLots(){
@@ -609,6 +699,7 @@ $('note').addEventListener('compositionend',()=>setTimeout(noteType));
 $('note').addEventListener('blur',noteEnd);
 $('f').onsubmit=async e=>{
   e.preventDefault();typed();noteEnd();const v=val(),note=$('note').value.trim().slice(0,1000);if(!v.title){$('title').focus();return}
+  if(v.status==='blocked'&&!note&&base?.status!=='blocked'){$('warn').hidden=false;$('warn').textContent='Hãy ghi rõ đang vướng gì để mọi người biết mà hỗ trợ.';$('note').focus();return}
   if(busy)return;
   const id=edit,old=same(v),now=Date.now(),mine=pics,ph={},pm={};let added=0,ch=false;
   for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now};pm[k]=1;added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
@@ -711,7 +802,16 @@ $('none').onclick=e=>{if(e.target.matches('[data-add]'))openEd();if(e.target.mat
 $('undemo').onclick=()=>setDemo(false);
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}};
 $('range').onclick=e=>{const b=e.target.closest('[data-r]');if(b){range=+b.dataset.r;report();$('range').querySelector(`[data-r="${range}"]`).focus()}};
-$('q').oninput=$('cls').onchange=$('who').onchange=$('sort').onchange=render;
+// Đang gõ thì kéo ô tìm lên đầu màn hình, để kết quả không bị bàn phím che
+$('q').oninput=()=>{find();if($('q').value.trim())$('q').scrollIntoView({block:'start'})};
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur()}else if(e.key==='Escape'&&$('q').value){$('q').value='';find()}};
+$('found').onclick=e=>{if(e.target.closest('[data-x]')){$('q').value='';find();$('q').focus();return}const t=tasks.find(x=>x.id===e.target.closest('[data-v]')?.dataset.v);if(t)openEd(t)};
+$('facts').onclick=$('pct').onclick=$('groups').onclick=$('people').onclick=$('kpis').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(b.dataset.i==='log')$('log').previousElementSibling.scrollIntoView({behavior:'smooth'});else if(tasks.length)openInfo(b.dataset.i)};
+$('itabs').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openInfo(b.dataset.i)};
+$('ibody').onclick=e=>{const b=e.target.closest('[data-v]'),t=b&&tasks.find(x=>x.id===b.dataset.v);if(!t)return;openEd(t);if(b.dataset.l){toLot(b.dataset.l);$('lots').scrollIntoView({block:'center'})}};
+$('iclose').onclick=()=>$('info').close();$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};
+$('icopy').onclick=async()=>{let m='Đã sao chép. Dán vào Zalo, email hoặc nơi bạn cần.';try{await navigator.clipboard.writeText(infoText())}catch{m='Trình duyệt không cho sao chép.'}$('icopy').textContent=m[0]==='Đ'?'Đã chép':'Không chép được';setTimeout(()=>$('icopy').textContent='Sao chép',2500)};
+$('cls').onchange=$('who').onchange=$('sort').onchange=render;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Đã sao chép. Dán vào Zalo, email hoặc nơi bạn cần.')}catch{toast('Trình duyệt không cho sao chép.')}};
 $('csv').onclick=()=>{
   const c=s=>'"'+String(s).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
