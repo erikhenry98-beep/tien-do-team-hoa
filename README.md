@@ -9,4 +9,4 @@ Trang theo dõi công việc và báo cáo của Team Hoa, đồng bộ theo th�
 
 ## Giao diện theo mùa
 
-`mua.js` tự đổi theo giờ Việt Nam: Noel đến hết 27/12/2026, Tết đến hết 19/02/2027, từ 20/02/2027 trở lại bình thường. `bay.js` là hoạt ảnh 3D 3 giây khi vào trang (WebGL, tự viết). Xem trước bằng `?mua=noel`, `?mua=tet`, `?mua=thuong`.
+`mua.js` tự đổi theo giờ Việt Nam: Noel đến hết 27/12/2026, Tết đến hết 19/02/2027, từ 20/02/2027 trở lại bình thường. `bay.js` (Noel) và `dinh.js` (Tết, kèm hình khối `de.bin.gz`) là hoạt ảnh 3D 3 giây khi vào trang (WebGL, tự viết). Công cụ nặn con dê nằm trong `cong-cu/`. Xem trước bằng `?mua=noel`, `?mua=tet`, `?mua=thuong`.

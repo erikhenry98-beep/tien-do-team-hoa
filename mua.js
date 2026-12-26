@@ -57,7 +57,7 @@ function ve(dt){g.clearRect(0,0,W,H);const tet=mua==='tet',den=toi.matches;
     g.restore()});g.globalAlpha=1}
 function chay(t){cho=0;if(mua==='thuong'||document.hidden)return;
   if(it.matches){ve(0);return}
-  if(t-truoc>30){ve(Math.min(.05,(t-truoc)/1000));truoc=t}
+  if(!window.dangPhim&&t-truoc>30){ve(Math.min(.05,(t-truoc)/1000));truoc=t}
   cho=requestAnimationFrame(chay)}
 const lai=()=>{if(!cho)cho=requestAnimationFrame(chay)};
 function doi(){const m=nay();if(m!==mua){mua=m;ds=[];root.dataset.mua=m;
@@ -67,9 +67,10 @@ function doi(){const m=nay();if(m!==mua){mua=m;ds=[];root.dataset.mua=m;
   if(m==='thuong'){cv?.remove();cv=null;return}
   if(!cv){cv=document.createElement('canvas');cv.id='tuyet';cv.setAttribute('aria-hidden','true');g=cv.getContext('2d');document.body.append(cv)}
   cv.classList.toggle('yen',it.matches);do_();lai()}
-// hoạt ảnh 3D 3 giây (bay.js): khi mở trang, và khi quay lại sau hơn 5 phút
-const chao=()=>{if(mua==='thuong'||it.matches||!document.body||document.hidden)return;if(window.bay)return void bay(mua);
-  const s=document.createElement('script');s.src='bay.js?v=1';s.onload=()=>window.bay?.(mua);document.head.append(s)};
+// phim ngắn 3 giây khi mở trang, và khi quay lại sau hơn 5 phút: Noel dùng bay.js, Tết dùng dinh.js
+const chao=()=>{if(mua==='thuong'||it.matches||!document.body||document.hidden)return;const tet=mua==='tet',goi=()=>tet?window.phim?.():window.bay?.();
+  if(tet?window.phim:window.bay)return void goi();
+  const s=document.createElement('script');s.src=tet?'dinh.js?v=1':'bay.js?v=2';s.onload=goi;document.head.append(s)};
 let di=0;
 doi();
 document.addEventListener('DOMContentLoaded',()=>{doi();chao()});

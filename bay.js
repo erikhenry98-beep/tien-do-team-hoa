@@ -1,5 +1,5 @@
-// Hoạt ảnh 3D bay 3 giây khi vào trang: ông già Noel cưỡi tuần lộc, hoặc dê (linh vật năm Đinh Mùi 2027).
-// Tự vẽ bằng WebGL, không cần thư viện. mua.js gọi window.bay('noel' | 'tet').
+// Hoạt ảnh 3D bay 3 giây khi vào trang: ông già Noel cưỡi tuần lộc. Phần Tết nằm ở dinh.js.
+// Tự vẽ bằng WebGL, không cần thư viện. mua.js gọi window.bay().
 (()=>{
 const DAI=3,FOV=.42; // số giây, tan của nửa góc nhìn dọc
 const {sin,cos,PI,hypot,min,max,random}=Math;
@@ -69,28 +69,6 @@ function noel(){const ds=[],N='#9a6036',S='#c9966a',D='#5b3720',R='#d81e2c',W='#
   ds.push({l:c,m:t=>nhan(doi(.72,.18,0),xoayZ(.09*sin(t+.8)))});
   chan(ds,N,D,'#241711');return ds}
 
-function de(){const ds=[],N='#fff3df',S='#ecd3ad',R='#d3121f',G='#ffc93c',K='#3a2620',H='#a8743f';
-  const th=L().cau(0,0,0,.92,.47,.42,N).cau(.55,.05,0,.43,.47,.38,N).cau(-.6,.05,0,.42,.45,.4,N).cau(.05,-.2,0,.7,.32,.32,S).day([[-.95,.25,0],[-1.12,.42,0],[-1.14,.6,0]],.11,.05,N);
-  for(let i=0;i<5;i++)th.cau(-.62+i*.3,-.4,.0,.12,.17,.12,S);
-  // yên gấm đỏ viền vàng
-  th.phu(-.05,0,.8,.49,.44,1.75,R,.01).phu(-.45,0,.08,.49,.44,1.77,G,.024).phu(.35,0,.08,.49,.44,1.77,G,.024).phu(-.05,0,.12,.49,.44,1.76,G,.02);
-  for(const s of[1,-1]){for(const x of[-.27,.17])th.cau(x,.16,.425*s,.09,.09,.03,G).cau(x,.16,.45*s,.04,.04,.02,R);
-    for(let i=0;i<6;i++)th.ong([-.4+i*.14,-.1,.46*s],[-.41+i*.14,-.24,.47*s],.018,.024,G)}
-  // túi vàng và thỏi vàng trên lưng
-  th.cau(-.05,.62,0,.27,.2,.24,R).cau(-.05,.8,0,.09,.07,.09,R).vong(-.05,.76,0,.085,.085,.028,G,1.57);
-  for(const[x,z]of[[.27,0],[-.36,.05]])th.cau(x,.56,z,.15,.07,.1,G).cau(x,.62,z,.08,.07,.075,'#ffe07a');
-  th.vong(.76,.24,0,.4,.36,.06,R,.75).cau(1.05,-.02,0,.1,.11,.1,G).cau(1.07,-.12,0,.035,.035,.035,K);
-  ds.push({l:th,m:()=>doi(0,0,0)});
-  const c=L().ong([0,0,0],[.4,.5,0],.29,.19,N).cau(.52,.64,0,.27,.215,.195,N,-.35).cau(.76,.52,0,.2,.135,.14,N,-.35).cau(.9,.46,0,.075,.075,.09,'#f2a79a').day([[.72,.4,0],[.74,.26,0],[.68,.08,0]],.085,.02,N);
-  for(const s of[1,-1]){c.cau(.64,.7,.165*s,.045,.06,.035,K).cau(.665,.725,.19*s,.016,.018,.014,'#ffffff').cau(.34,.68,.3*s,.08,.06,.19,S,-.3).cau(.72,.56,.13*s,.05,.035,.03,'#ffb9a8')
-    .day([[.46,.8,.09*s],[.42,1.04,.13*s],[.26,1.2,.18*s],[.05,1.2,.24*s],[-.06,1.06,.3*s]],.085,.028,H).vong(.44,.92,.11*s,.08,.08,.02,G,1.7)}
-  // hoa mai cài trán
-  for(let i=0;i<5;i++)c.cau(.63,.86+.06*cos(i*1.257),.06*sin(i*1.257),.03,.045,.045,'#ffd23f');c.cau(.665,.86,0,.025,.03,.03,R);
-  ds.push({l:c,m:t=>nhan(doi(.72,.2,0),xoayZ(.09*sin(t+.8)))});
-  // khăn lụa bay phía sau
-  for(const s of[1,-1])for(let i=0;i<5;i++){const k=L().ong([0,0,0],[-.24,0,0],.075-i*.008,.067-i*.008,i%2?G:R);ds.push({l:k,m:t=>{let m=doi(.45,.42,.2*s);for(let j=0;j<=i;j++){m=nhan(m,xoayZ((j?.0:-.35)+.28*sin(t*1.2-j*.9+s)));if(j<i)m=nhan(m,doi(-.24,0,0))}return m}})}
-  chan(ds,N,S,K);return ds}
-
 // ----- đường bay: [ngang, dọc] theo màn hình (-1..1) và độ lớn so với bề ngang -----
 const DUONG=[[-2.1,.0,.24],[-1.5,.28,.27],[-.4,.62,.32],[.55,.5,.4],[.5,-.05,.54],[-.12,-.42,.66],[-.42,-.02,.64],[.0,.42,.6],[1.25,.7,.62],[2.6,.95,.6]];
 const cat=(p,t)=>{const n=p.length-3,s=min(n-1e-6,max(0,t)*n),i=s|0,u=s-i,[a,b,c,d]=p.slice(i,i+4);return a.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u))};
@@ -103,7 +81,7 @@ const VT=`attribute vec4 p;attribute vec4 c;uniform mat4 P;varying vec4 C;void m
 const FT=`precision mediump float;varying vec4 C;void main(){float d=length(gl_PointCoord-.5)*2.;float a=(smoothstep(1.,.0,d)*.55+smoothstep(.38,.2,d))*C.a;gl_FragColor=vec4(C.rgb*a,a*.55);}`;
 
 let dang=false;
-window.bay=kieu=>{
+window.bay=()=>{
   if(dang)return false;
   const cv=document.createElement('canvas');cv.id='bay';cv.setAttribute('aria-hidden','true');
   cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none';
@@ -114,7 +92,7 @@ window.bay=kieu=>{
   dang=true;
   const u=(p,n)=>gl.getUniformLocation(p,n),at=(p,n)=>gl.getAttribLocation(p,n);
   const U={M:u(p1,'M'),P:u(p1,'P'),A:u(p1,'A'),P2:u(p2,'P')},A=['p','n','c'].map(n=>at(p1,n)),B=['p','c'].map(n=>at(p2,n));
-  const ds=(kieu==='tet'?de:noel)().map(({l,m})=>{const v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l.v),gl.STATIC_DRAW);
+  const ds=noel().map(({l,m})=>{const v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l.v),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(l.i),gl.STATIC_DRAW);return{v,i,n:l.i.length,m}});
   const bt=gl.createBuffer();
   let W,H,P,ty,s;
@@ -126,7 +104,7 @@ window.bay=kieu=>{
   // chia đều quãng đường trên màn hình để tốc độ không giật
   const moc=[0];{let a=cat(DUONG,0);for(let i=1;i<=240;i++){const b=cat(DUONG,i/240);moc.push(moc[i-1]+hypot(b[0]-a[0],(b[1]-a[1])*1.2,(b[2]-a[2])*1.5));a=b}}
   const deu=q=>{const m=q*moc[240];let i=1;while(i<240&&moc[i]<m)i++;return(i-1+(m-moc[i-1])/(moc[i]-moc[i-1]||1))/240};
-  const hat=[],MAU=kieu==='tet'?[[1,.8,.25],[1,.6,.7],[1,.3,.25]]:[[1,.85,.4],[1,1,1],[.65,.85,1]];
+  const hat=[],MAU=[[1,.85,.4],[1,1,1],[.65,.85,1]];
   let t=0,cu=0,nghieng=0,huong=null;
   const dung=()=>{removeEventListener('resize',co);cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext();dang=false};
   const khung=now=>{
