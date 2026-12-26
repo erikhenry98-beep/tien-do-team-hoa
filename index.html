@@ -120,12 +120,16 @@ input[type=range]{padding:0;border:0;accent-color:var(--bar)}
 #toast button{border-color:var(--bg)}
 @media(max-width:760px){
 header .in{padding-block:8px 0;gap:0 12px}header h1{font-size:19.8px}nav{order:3;gap:0}nav a{padding:0 7px}#clock{order:4;margin:0 0 6px auto;padding-inline:7px}
-#hero{grid-template-columns:1fr}#kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+#hero{grid-template-columns:1fr}#hero>div{padding-block:16px}
+#big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}#big>p,#pct{grid-column:1}#pct{font-size:88px;white-space:nowrap}#pct.full{font-size:66px}
+#facts{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:auto auto;justify-content:end;gap:5px 8px;align-items:baseline;font-size:15px;line-height:1.25}#facts span{display:contents}#facts b{font-size:21px;margin:0;text-align:right}
+#kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
 #tools{grid-template-columns:1fr 1fr}#tools #q,#tools #add,#tools #sort{grid-column:1/-1}#tools #add{order:-1}
 .row{grid-template-columns:44px minmax(0,1fr) auto}.row .prog{grid-column:2/-1;grid-row:3}.row .grip{grid-column:1;grid-row:3}
 #rtop h2{width:100%}
 dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 @media(max-width:380px){header .in{gap:0 4px}nav a{padding:0 4px}#clock{padding-inline:5px}}
+@media(max-width:345px){#big{column-gap:6px}#big>p{font-size:15px}#facts{font-size:13px;column-gap:6px}#facts b{font-size:17px}#pct{font-size:76px}#pct.full{font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -322,7 +326,7 @@ function render(){
   $('demo').hidden=!demo;
   const n=tasks.length,done=tasks.filter(t=>t.status==='done').length,l=tasks.filter(late).length,b=tasks.filter(t=>t.status==='blocked').length;
   const F=fileSum();
-  $('pct').innerHTML=n?avg(tasks)+'<small>%</small>':'0<small>%</small>';
+  $('pct').className='num'+(n&&avg(tasks)===100?' full':'');$('pct').innerHTML=n?avg(tasks)+'<small>%</small>':'0<small>%</small>';
   $('facts').innerHTML=[[done+'/'+n,'việc xong'],[l,'quá hạn'],[b,'đang vướng'],...(F.all?[[F.n+'/'+F.all,'file đã truyền'],[F.left,'file còn lại']]:[])].map(x=>`<span><b>${x[0]}</b>${x[1]}</span>`).join('');
   const gs=[...uniq('group'),''].map(g=>[g||'Chưa phân nhóm',tasks.filter(t=>t.group===g)]).filter(g=>g[1].length);
   $('groups').innerHTML=gs.length?gs.slice(0,6).map(([g,a])=>bar(g,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong`)).join('')+(gs.length>6?`<p class="soft">và ${gs.length-6} nhóm khác</p>`:''):'<p class="soft">Mỗi nhóm việc sẽ có một thanh tiến độ ở đây.</p>';
