@@ -67,10 +67,14 @@ function doi(){const m=nay();if(m!==mua){mua=m;ds=[];root.dataset.mua=m;
   if(m==='thuong'){cv?.remove();cv=null;return}
   if(!cv){cv=document.createElement('canvas');cv.id='tuyet';cv.setAttribute('aria-hidden','true');g=cv.getContext('2d');document.body.append(cv)}
   cv.classList.toggle('yen',it.matches);do_();lai()}
+// hoạt ảnh 3D 3 giây (bay.js): khi mở trang, và khi quay lại sau hơn 5 phút
+const chao=()=>{if(mua==='thuong'||it.matches||!document.body||document.hidden)return;if(window.bay)return void bay(mua);
+  const s=document.createElement('script');s.src='bay.js?v=1';s.onload=()=>window.bay?.(mua);document.head.append(s)};
+let di=0;
 doi();
-document.addEventListener('DOMContentLoaded',doi);
+document.addEventListener('DOMContentLoaded',()=>{doi();chao()});
 addEventListener('resize',()=>{if(cv){do_();lai()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)doi()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){di=Date.now();return}doi();if(di&&Date.now()-di>3e5)chao()});
 it.addEventListener('change',doi);toi.addEventListener('change',lai);
 setInterval(()=>{if(nay()!==mua)doi()},20000);
 })();
