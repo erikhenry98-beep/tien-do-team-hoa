@@ -1,7 +1,7 @@
 {
-  // Máy gửi thông báo của trang tiến độ, chạy trên Cloudflare Workers gói miễn phí
-  "name": "tien-do-team-hoa-may-gui",
-  "main": "src/index.js",
+  // Máy gửi thông báo (may-gui). Cloudflare tự cài lại mỗi khi có thay đổi trên nhánh main; trang web vẫn do GitHub Pages phục vụ
+  "name": "tien-do-team-hoa",
+  "main": "may-gui/src/index.js",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   // Giờ UTC, tức 8, 10, 12, 14, 16, 18 giờ Việt Nam
