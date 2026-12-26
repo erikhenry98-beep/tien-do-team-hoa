@@ -67,6 +67,8 @@ export class May extends DurableObject {
   }
 }
 
+// Nhắc cập nhật tạm nghỉ từ 17 giờ thứ bảy tới hết chủ nhật, giờ Việt Nam. Tin báo có cập nhật mới vẫn gửi bình thường.
+const nghi = t => { const d = new Date(t + 7 * 36e5), n = d.getUTCDay(); return n === 0 || n === 6 && d.getUTCHours() >= 17 };
 const may = env => env.MAY.get(env.MAY.idFromName('chinh'));
 function readSub(b, env) {
   const e = b?.endpoint, a = b?.keys?.auth, p = b?.keys?.p256dh;
@@ -103,5 +105,5 @@ export default {
     if (u.pathname === '/test') { const c = await may(env).push(s, { k: 't' }); return out({ ma: c }, c >= 200 && c < 300 ? 200 : 502) }
     return out({ loi: 'không có' }, 404);
   },
-  async scheduled(c, env) { console.log('nhắc', JSON.stringify(await may(env).all({ k: 'r' }))) },
+  async scheduled(c, env) { if (nghi(c.scheduledTime)) return console.log('nghỉ cuối tuần, không nhắc'); console.log('nhắc', JSON.stringify(await may(env).all({ k: 'r' }))) },
 };

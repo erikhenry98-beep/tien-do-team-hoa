@@ -181,7 +181,7 @@ body:has(#info[open])>:is(header,main,#tuyet){filter:blur(16px) saturate(160%)}
   <div id="hero"><div id="big"><p>Tiến độ trung bình</p><button id="pct" class="num" data-i="tb" aria-label="Xem cách tính tiến độ trung bình">–</button><div class="facts" id="facts"></div></div>
   <div id="side"><h2>Theo nhóm việc</h2><div class="bars" id="groups"></div></div></div>
   <div class="in">
-    <div id="pbar" hidden><p><b>Bật thông báo trên máy này?</b> Bạn sẽ biết ngay khi có cập nhật mới, và được nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.</p><button class="main" id="pon">Bật thông báo</button><button id="plater">Để sau</button><p id="pwhy" role="status" hidden></p></div>
+    <div id="pbar" hidden><p><b>Bật thông báo trên máy này?</b> Bạn sẽ biết ngay khi có cập nhật mới, và được nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ, nghỉ từ 17 giờ thứ bảy đến sáng thứ hai.</p><button class="main" id="pon">Bật thông báo</button><button id="plater">Để sau</button><p id="pwhy" role="status" hidden></p></div>
     <div id="tools"><input id="q" type="search" placeholder="Tìm mã, người, size, ghi chú" aria-label="Tìm" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="who" aria-label="Người phụ trách"></select><select id="cls" aria-label="Phân loại"></select><select id="sort" aria-label="Sắp xếp"><option value="rank">Độ ưu tiên</option><option value="due">Hạn gần nhất</option><option value="new">Mới cập nhật</option><option value="low">Tiến độ thấp nhất</option></select><button id="add" class="main">Thêm việc</button></div>
     <div id="found" hidden></div>
     <div class="chips" id="chips" role="group" aria-label="Lọc trạng thái"></div>
@@ -869,7 +869,7 @@ function drawPush(m){
   $('pset').hidden=!$('pbar').hidden||on&&!m; // chỉ hiện khi máy chưa bật được, hoặc có lỗi cần báo
   if(!ready){$('pbar').hidden=$('pon2').hidden=$('ptest').hidden=$('poff').hidden=$('pset').hidden=true;$('pmsg').textContent='Thông báo đẩy chưa sẵn sàng.';return}
   $('pwhy').hidden=!m;$('pwhy').textContent=m||'';
-  $('pmsg').textContent=m||(on?'Đang bật trên máy này: báo khi có cập nhật mới, và nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.':no?'Máy này đang chặn thông báo của trang. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền rồi cho phép Thông báo, sau đó tải lại trang.'
+  $('pmsg').textContent=m||(on?'Đang bật trên máy này: báo khi có cập nhật mới, và nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ, nghỉ từ 17 giờ thứ bảy đến sáng thứ hai.':no?'Máy này đang chặn thông báo của trang. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền rồi cho phép Thông báo, sau đó tải lại trang.'
     :canPush?'Đang tắt trên máy này.':iphone?'Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở trang từ biểu tượng vừa tạo để bật thông báo.':'Trình duyệt này không nhận được thông báo. Hãy mở trang bằng Chrome.');
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
