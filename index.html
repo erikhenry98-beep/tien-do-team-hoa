@@ -87,6 +87,12 @@ main{padding-bottom:64px}
 #olines button{max-width:100%;padding:8px 12px;text-align:left;overflow-wrap:anywhere}#omsg:empty,#olines:empty{display:none}
 #ostrip{width:100%;max-height:64px;object-fit:contain;object-position:left;background:#fafafa;border-radius:6px}#oarea{justify-self:start}#oshot{width:100%;height:auto;border-radius:6px;touch-action:none;cursor:crosshair}
 #ostrip[hidden],#oarea[hidden],#oshot[hidden]{display:none}
+.lb{display:grid;gap:5px;font-weight:500;font-size:15px}#size{width:100%;padding-inline:8px 22px;text-align:left;font-weight:400;background:var(--bg);border:1px solid var(--line);border-radius:6px;position:relative;white-space:nowrap}
+#size:after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}#size[aria-expanded=true]:after{transform:translateY(-20%) rotate(225deg)}
+#sizebox{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px}#sizebox label{display:block}
+#sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:3px}#sizes button{padding:0;min-height:44px}#sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.addsz{display:flex;gap:8px}.addsz button{flex:none}#sizesel button{padding:6px 12px}#sizesel button:after{content:" ×";opacity:.7}
+#dup{border-left:3px solid var(--ink);padding:4px 0 4px 12px;display:grid;gap:8px;justify-items:start}#sizesel[hidden],#sizebox[hidden],#dup[hidden]{display:none}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:5px;font-weight:500;font-size:15px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #sentbox{border:1px solid var(--line);border-radius:8px;padding:6px 14px 14px;display:grid;gap:8px}
@@ -148,8 +154,11 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
     <span class="sm soft" id="omsg" role="status"></span><img id="ostrip" alt="Dòng chữ đã cắt ra từ ảnh" hidden><div class="pick" id="olines"></div>
     <button type="button" id="oarea" hidden>Khoanh vùng khác trên ảnh</button><canvas id="oshot" aria-label="Ảnh vừa chụp, kéo để vẽ khung quanh tên cần lấy" hidden></canvas>
     <input id="ocamf" type="file" accept="image/*" capture="environment" hidden><input id="ogalf" type="file" accept="image/*" hidden></div>
-  <div class="tri"><label>Phân loại<select id="kind"></select></label><label>Loại lô<select id="batch"></select></label><label>Số size<select id="size"></select></label></div>
-  <label id="sizebox" hidden>Size tự nhập<input id="sizex" maxlength="40" autocomplete="off" placeholder="Ví dụ: 510#"></label>
+  <div id="dup" hidden><span></span><button type="button">Mở mã này</button></div>
+  <div class="tri"><label>Phân loại<select id="kind"></select></label><label>Loại lô<select id="batch"></select></label><div class="lb"><span id="szl">Số size</span><button type="button" id="size" aria-labelledby="szl size" aria-expanded="false" aria-controls="sizebox"></button></div></div>
+  <div class="pick" id="sizesel" hidden></div>
+  <div id="sizebox" hidden><div id="sizes" role="group" aria-label="Chọn nhiều size, cuộn để xem thêm"></div>
+    <label for="sizex">Size khác, tự nhập</label><div class="addsz"><input id="sizex" maxlength="80" autocomplete="off" placeholder="Ví dụ: 510#, 520#"><button type="button" id="sizeadd">Thêm</button></div></div>
   <fieldset><legend>Người phụ trách (chọn được nhiều người)</legend><div class="pick" id="owner"></div></fieldset>
   <label>Trạng thái<select id="status"></select></label>
   <div id="sentbox" hidden><label class="chk"><input id="sent" type="checkbox">Đã truyền In</label>
@@ -196,15 +205,23 @@ const when=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit
 const late=t=>t.status!=='done'&&days(t.due)<0&&t.due!=='';
 const avg=a=>a.length?Math.round(a.reduce((s,t)=>s+t.progress,0)/a.length):0;
 const uniq=k=>[...new Set(tasks.map(t=>t[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-const state=l=>(ST[l.s]||'')+(l.k?' ('+l.k+')':'')+(l.x?', đã truyền In':'')+(+l.ph?`, thêm ${+l.ph} ảnh`:''),stepOf=t=>t.status==='doing'?t.step:'';
+const state=l=>(ST[l.s]||'')+(l.k?' ('+l.k+')':'')+(l.x?', đã truyền In':'')+(+l.ph?`, thêm ${+l.ph} ảnh`:'')+(typeof l.z==='string'&&l.z?', '+l.z:''),stepOf=t=>t.status==='doing'?t.step:'';
 const fill=(i,a,v,none)=>{$(i).innerHTML=['',...new Set(v?[...a,v]:a)].map(o=>`<option value="${esc(o)}">${esc(o||none)}</option>`).join('');$(i).value=v};
 // owner là một chuỗi, nhiều người cách nhau bằng dấu phẩy.
 const people=t=>t.owner.split(',').map(x=>x.trim()).filter(Boolean);
 const owners=()=>[...new Set([...TEAM,...tasks.flatMap(people)])];
 const tag=t=>[t.kind,t.batch,t.size&&'size '+t.size].filter(Boolean),npic=t=>Object.keys(t.pics).length;
+// Mỗi size là một mục riêng trong sizes, nên nhiều máy cùng thêm size vào một mã thì không ghi đè nhau.
+const sizeList=x=>[...new Set(String(x||'').split(/[,;\n]+/).flatMap(p=>/^[\d#\s]+$/.test(p)?p.split(/\s+/):[p]).map(p=>p.trim().slice(0,40)).filter(p=>/[\p{L}\p{N}]/u.test(p)).map(p=>/^\d+#?$/.test(p)?p.replace('#','').padStart(3,'0')+'#':p))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
+const sizeKey=x=>x.replace(/[^\p{L}\p{N}]/gu,c=>'_'+c.codePointAt(0).toString(16)+'_');
+// phần thêm và bỏ giữa hai danh sách size, dạng để ghi vào cơ sở dữ liệu
+const sizeDiff=(a,b,has={})=>{const A=sizeList(a),B=sizeList(b),add=B.filter(x=>!A.includes(x)),cut=A.filter(x=>!B.includes(x));
+  return{add,cut,say:[add.length&&'thêm size '+add.join(', '),cut.length&&'bỏ size '+cut.join(', ')].filter(Boolean).join(', '),
+    // chỉ ghi size chưa có trong has, nhờ vậy việc cũ (một size dạng chữ) cũng chuyển sang dạng mới
+    put:Object.fromEntries([...B.filter(x=>!has[sizeKey(x)]).map(x=>[sizeKey(x),x]),...cut.map(x=>[sizeKey(x),null])])}};
 const by=n=>typeof n==='string'?n:'';
 // Dữ liệu dùng chung có thể thiếu trường, nên chuẩn hóa trước khi vẽ.
-const norm=(id,d)=>({id,title:String(d.title||'Không tên'),owner:String(d.owner||''),kind:String(d.kind||''),batch:String(d.batch||''),size:String(d.size||''),sent:d.sent===true&&d.status==='done',pics:d.pics&&typeof d.pics==='object'?d.pics:{},group:String(d.group||''),step:String(d.step||''),due:parse(d.due)?d.due:'',status:Object.hasOwn(ST,d.status)?d.status:'todo',progress:Math.min(100,Math.max(0,Math.round(+d.progress)||0)),createdAt:+d.createdAt||0,rank:Number.isFinite(d.rank)?d.rank:+d.createdAt||0,updatedAt:+d.updatedAt||0,doneAt:+d.doneAt||0,log:d.log&&typeof d.log==='object'?d.log:{}});
+const norm=(id,d)=>({id,title:String(d.title||'Không tên'),owner:String(d.owner||''),kind:String(d.kind||''),batch:String(d.batch||''),sizes:d.sizes&&typeof d.sizes==='object'?d.sizes:{},size:sizeList([d.size||'',...Object.values(d.sizes||{}).filter(x=>typeof x==='string')].join(',')).join(', '),sent:d.sent===true&&d.status==='done',pics:d.pics&&typeof d.pics==='object'?d.pics:{},group:String(d.group||''),step:String(d.step||''),due:parse(d.due)?d.due:'',status:Object.hasOwn(ST,d.status)?d.status:'todo',progress:Math.min(100,Math.max(0,Math.round(+d.progress)||0)),createdAt:+d.createdAt||0,rank:Number.isFinite(d.rank)?d.rank:+d.createdAt||0,updatedAt:+d.updatedAt||0,doneAt:+d.doneAt||0,log:d.log&&typeof d.log==='object'?d.log:{}});
 const logs=t=>Object.values(t.log).filter(l=>l&&+l.t).sort((a,b)=>b.t-a.t);
 const toast=(m,undo,print)=>{const tx=$('toast').children[1];tx.hidden=!print;tx.onclick=()=>{$('toast').hidden=true;print()};clearTimeout(toastT);$('toast').hidden=false;$('toast').firstChild.textContent=m;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};toastT=setTimeout(()=>$('toast').hidden=true,undo?9000:4000)};
 const fail=e=>{console.error(e?.code,e?.message);const m=/permission/i.test((e?.code||'')+e?.message)?'Chưa mở quyền ghi trong Firebase Rules.':e?.message==='gone'?'Việc này vừa bị xóa.':'Chưa lưu được. Kiểm tra mạng rồi thử lại.';if($('dlg').open){$('warn').hidden=false;$('warn').textContent=m;$('warn').scrollIntoView({block:'nearest'})}else toast(m)};
@@ -217,16 +234,16 @@ const demoPut=(id,ph)=>{const o=demoPics[id]={...demoPics[id]};for(const k in ph
 const store={
   async set(id,d,ph){if(demo){demoPut(id,ph);tasks=tasks.filter(t=>t.id!==id).concat(norm(id,d));render();return}return sent(root.update({['tasks/'+id]:d,...paths(id,ph)}),ph?45000:8000)},
   async update(id,d,ph){
-    if(demo){demoPut(id,ph);tasks=tasks.map(t=>{if(t.id!==id)return t;const pics={...t.pics,...d.pics};for(const k in pics)if(!pics[k])delete pics[k];return norm(id,{...t,...d,pics,log:{...t.log,...d.log}})});render();return}
+    if(demo){demoPut(id,ph);tasks=tasks.map(t=>{if(t.id!==id)return t;const pics={...t.pics,...d.pics};for(const k in pics)if(!pics[k])delete pics[k];return norm(id,{...t,...d,pics,sizes:{...t.sizes,...d.sizes},log:{...t.log,...d.log}})});render();return}
     if(!real.some(t=>t.id===id))throw Error('gone');
     const u=paths(id,ph),at='tasks/'+id+'/';
-    for(const k in d)if(k==='log'||k==='pics')for(const x in d[k])u[at+k+'/'+x]=d[k][x];else u[at+k]=d[k];
+    for(const k in d)if(k==='log'||k==='pics'||k==='sizes')for(const x in d[k])u[at+k+'/'+x]=d[k][x];else u[at+k]=d[k];
     return sent(root.update(u),ph?45000:8000)},
   async del(id){if(demo){tasks=tasks.filter(t=>t.id!==id);render();return}return sent(root.update({['tasks/'+id]:null,['photos/'+id]:null}))},
   async photos(id){if(demo)return demoPics[id]||{};
     return Promise.race([root.child('photos/'+id).once('value').then(q=>q.val()||{}),new Promise((_,no)=>setTimeout(no,20000,Error('slow')))])}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const entry=(s,p,n,k,x,ph)=>({[newId()]:{t:Date.now(),s,p,...(x&&s==='done'?{x:true}:{}),...(ph?{ph}:{}),k:s==='doing'&&k||'',n:n||'',by:me}});
+const entry=(s,p,n,k,x,ph,z)=>({[newId()]:{t:Date.now(),s,p,...(x&&s==='done'?{x:true}:{}),...(ph?{ph}:{}),...(z?{z:z.slice(0,300)}:{}),k:s==='doing'&&k||'',n:n||'',by:me}});
 const writable=()=>demo||loaded;
 
 const bar=(n,p,x='')=>`<div><div class="top"><span>${esc(n)}</span><b>${p}%</b></div><div class="track"><i style="width:${p}%"></i></div>${x?`<div class="sm soft">${x}</div>`:''}</div>`;
@@ -308,18 +325,35 @@ function text(){
   return L.join('\n');
 }
 // Hộp chỉnh sửa
-const val=()=>({title:$('title').value.trim(),kind:$('kind').value,batch:$('batch').value,size:$('size').value==='*'?$('sizex').value.trim().replace(/^\d+$/,x=>x.padStart(3,'0')+'#'):$('size').value,owner:[...$('owner').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o).join(', '),sent:$('status').value==='done'&&$('sent').checked,group:$('group').value.trim(),step:$('step').value,due:$('due').value,status:$('status').value,progress:+$('progress').value});
+const val=()=>({title:$('title').value.trim(),kind:$('kind').value,batch:$('batch').value,size:sizeList([...sz].join(',')).join(', '),owner:[...$('owner').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o).join(', '),sent:$('status').value==='done'&&$('sent').checked,group:$('group').value.trim(),step:$('step').value,due:$('due').value,status:$('status').value,progress:+$('progress').value});
 const showStep=()=>{const s=$('status').value;$('stepbox').hidden=s!=='doing';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length;$('sent').parentNode.hidden=s!=='done'};
-const putSize=v=>{const own=v&&!SIZES.includes(v);
-  $('size').innerHTML='<option value="">Chọn</option><option value="*">Tự nhập</option>'+SIZES.map(x=>`<option>${x}</option>`).join('');
-  $('size').value=own?'*':v;$('sizex').value=own?v:'';$('sizebox').hidden=!own};
+let sz=new Set;
+$('sizes').innerHTML=SIZES.map(x=>`<button type="button" data-z="${x}">${x}</button>`).join('');
+function drawSizes(){
+  const a=sizeList([...sz].join(','));
+  $('size').textContent=a.length>1?a.length+' size':a[0]||'Chọn';
+  for(const b of $('sizes').children)b.setAttribute('aria-pressed',sz.has(b.dataset.z));
+  $('sizesel').hidden=!a.length;$('sizesel').innerHTML=a.map(x=>`<button type="button" data-z="${esc(x)}" aria-label="Bỏ size ${esc(x)}">${esc(x)}</button>`).join('');
+}
+const flipSize=e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;sz.has(x)?sz.delete(x):sz.add(x);drawSizes()};
+$('sizes').onclick=$('sizesel').onclick=flipSize;
+const openSizes=v=>{$('sizebox').hidden=!v;$('size').setAttribute('aria-expanded',v)};
+$('size').onclick=()=>{const v=$('sizebox').hidden;openSizes(v);if(v){const b=$('sizes').querySelector('[aria-pressed=true]');$('sizes').scrollTop=b?b.offsetTop-$('sizes').offsetTop-50:0}};
+const typed=()=>{sizeList($('sizex').value).forEach(x=>sz.add(x));$('sizex').value='';drawSizes()};
+$('sizeadd').onclick=typed;$('sizex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typed()}};
+const putSize=v=>{sz=new Set(sizeList(v));drawSizes()};
+// Một mã file chỉ có một việc: cùng tên (không kể hoa thường, khoảng trắng), và không khác phân loại hay loại lô.
+const code=x=>x.toLocaleLowerCase('vi').normalize('NFC').replace(/[^\p{L}\p{N}+#]/gu,'');
+const same=v=>edit===''&&code(v.title)?tasks.find(t=>code(t.title)===code(v.title)&&['kind','batch'].every(k=>!v[k]||!t[k]||v[k]===t[k])):null;
+function dupe(){const t=same(val());$('dup').hidden=!t;if(t)$('dup').firstChild.textContent=`Mã này đã có${t.size?' (size '+t.size+')':''}. Khi bấm Lưu, size mới được thêm vào mã đó, không tách thành việc khác.`}
+$('dup').lastChild.onclick=()=>{typed();const v=val(),t=same(v);if(!t)return;openEd(t);sizeList(v.size).forEach(x=>sz.add(x));drawSizes()};
 const put=v=>{const on=people(v);$('owner').innerHTML=[...new Set([...TEAM,...on])].map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${on.includes(o)}">${esc(o)}</button>`).join('');
   fill('kind',KINDS,v.kind||'','Chọn');fill('batch',BATCHES,v.batch||'','Chọn');putSize(v.size||'');$('sent').checked=!!v.sent;fill('step',STEPS,v.step||'','Chọn công đoạn');FIELDS.forEach(k=>{if(k!=='owner'&&k!=='sent'&&k!=='size')$(k).value=v[k]??''});showStep();$('pv').textContent=v.progress+'%'};
 function hist(t){$('hist').innerHTML=t&&logs(t).length?`<h3>Lịch sử</h3><ul class="list">${logs(t).slice(0,20).map(l=>`<li>${esc(state(l))}, ${+l.p||0}%${l.n?': '+esc(l.n):''}<div class="sm soft">${esc([when(l.t),by(l.by)].filter(Boolean).join(' · '))}</div></li>`).join('')}</ul>`:''}
 function openEd(t){
   pics={};edit=t?t.id:'';base=t?{...t}:null;
   put(t||{title:'',kind:'',batch:'',size:'',sent:false,owner:$('who').value,step:'',group:GROUP,due:'',status:'todo',progress:0});
-  $('note').value='';fill('me',TEAM,me,'Chọn tên bạn');$('warn').hidden=true;$('picmsg').textContent='';resetOcr();$('dt').textContent=t?'Cập nhật việc':'Thêm việc';
+  $('note').value='';fill('me',TEAM,me,'Chọn tên bạn');$('warn').hidden=true;$('picmsg').textContent='';resetOcr();$('sizex').value='';openSizes(false);$('dup').hidden=true;$('dt').textContent=t?'Cập nhật việc':'Thêm việc';
   $('del').hidden=!t;$('del').textContent='Xóa việc';$('save').disabled=!writable();$('del').disabled=!writable();hist(t);drawPics();syncPics(t);
   if(!$("dlg").open)$("dlg").showModal();$("dt").focus();$("dlg").scrollTop=0;
 }
@@ -329,7 +363,7 @@ $('cancel').onclick=close;
 $('status').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('progress').oninput=()=>{const p=+$('progress').value,s=$('status');$('pv').textContent=p+'%';if(p===100)s.value='done';else if(s.value==='done'||(s.value==='todo'&&p>0))s.value='doing';showStep()};
 $('status').onchange=()=>{const s=$('status').value,p=$('progress');if(s==='done')p.value=100;else if(s==='todo')p.value=0;else if(+p.value===100)p.value=90;$('pv').textContent=p.value+'%';showStep()};
-$('size').onchange=()=>{const own=$('size').value==='*';$('sizebox').hidden=!own;if(own)$('sizex').focus()};
+for(const i of['title','kind','batch'])$(i).addEventListener('input',dupe);
 $('owner').onclick=e=>{const b=e.target.closest('[data-o]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
 // Ảnh trong hộp đang mở: {mã: {src, fresh: chưa lưu, gone: sẽ xóa khi lưu}}
 const okPic=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x);
@@ -383,7 +417,7 @@ const resetOcr=()=>{olist=[];shot=frm=null;omsg('');$('olines').replaceChildren(
 const hasLine=t=>$('title').value.includes(t);
 const flipLine=t=>{const v=$('title').value;$('title').value=(hasLine(t)?v.replace(t,' '):v+' '+t).replace(/\s+/g,' ').trim().slice(0,200)};
 function drawLines(){
-  $('olines').replaceChildren(...(olist.length>1?olist:[]).map((l,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed',hasLine(l.text));b.textContent=l.text;return b}));
+  $('olines').replaceChildren(...(olist.length>1?olist:[]).map((l,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed',hasLine(l.text));b.textContent=l.text;return b}));dupe();
 }
 const dropLines=()=>olist.forEach(l=>{if(hasLine(l.text))flipLine(l.text)}); // đọc lại thì bỏ chữ của lần trước
 const lock=v=>{reading=v;$('ocam').disabled=$('ogal').disabled=$('oarea').disabled=v};
@@ -444,19 +478,28 @@ $('pics').onclick=e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)retu
   else if(e.target.closest('.see')){$('view').firstChild.src=pics[k].src;$('view').showModal()}};
 $('view').onclick=()=>$('view').close();
 $('f').onsubmit=async e=>{
-  e.preventDefault();const v=val(),note=$('note').value.trim();if(!v.title){$('title').focus();return}
+  e.preventDefault();typed();const v=val(),note=$('note').value.trim();if(!v.title){$('title').focus();return}
   if(busy)return;
-  const id=edit,now=Date.now(),mine=pics,ph={},pm={};let added=0,ch=false;
+  const id=edit,old=same(v),now=Date.now(),mine=pics,ph={},pm={};let added=0,ch=false;
   for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now};pm[k]=1;added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
-  $('save').disabled=true;$('save').textContent='Đang lưu…';let w;
+  $('save').disabled=true;$('save').textContent='Đang lưu…';let w,said='Đã lưu';
   me=$('me').value;try{localStorage.setItem('td_me',me)}catch{}
   try{
     if(id){const d={};FIELDS.forEach(k=>{if(v[k]!==base[k])d[k]=v[k]});
+      const z=sizeDiff(base.size,v.size,base.sizes);if('size'in d){d.size='';d.sizes=z.put}
       if('status'in d)d.doneAt=v.status==='done'?now:0;
       if(ch)d.pics=pm;
-      if(Object.keys(d).length||note){d.updatedAt=now;if('status'in d||'progress'in d||'step'in d||'sent'in d||added||note)d.log=entry(v.status,v.progress,note,v.step,v.sent,added);w=await store.update(id,d,ch?ph:null)}}
-    else w=await store.set(newId(),{...v,createdAt:now,rank:now,updatedAt:now,doneAt:v.status==='done'?now:0,...(added?{pics:pm}:{}),log:entry(v.status,v.progress,note,v.step,v.sent,added)},added?ph:null);
-    if(edit===id)close();toast(w==='wait'?'Mạng đang yếu. Giữ trang mở, thay đổi sẽ tự gửi.':'Đã lưu');
+      if(Object.keys(d).length||note){d.updatedAt=now;if('status'in d||'progress'in d||'step'in d||'sent'in d||added||note||z.say)d.log=entry(v.status,v.progress,note,v.step,v.sent,added,z.say);w=await store.update(id,d,ch?ph:null)}}
+    else if(old){ // mã đã có: gộp vào việc đó
+      const all=sizeList(old.size+','+v.size).join(', '),z=sizeDiff(old.size,all,old.sizes),d={},own=[...new Set([...people(old),...people(v)])].join(', ');
+      if(z.add.length){d.size='';d.sizes=z.put}
+      if(own!==old.owner)d.owner=own;for(const k of['kind','batch','due'])if(v[k]&&!old[k])d[k]=v[k];
+      if(v.status!=='todo')for(const k of['status','progress','step','sent'])if(v[k]!==old[k])d[k]=v[k];
+      if('status'in d)d.doneAt=v.status==='done'?now:0;if(ch)d.pics=pm;
+      const n={...old,...d};said=z.add.length?`Đã thêm size ${z.add.join(', ')} vào ${old.title}`:Object.keys(d).length||note?`Đã cập nhật vào ${old.title}`:`${old.title} đã có sẵn, không có gì mới để thêm`;
+      if(Object.keys(d).length||note){d.updatedAt=now;d.log=entry(n.status,n.progress,note,n.step,n.sent,added,z.say);w=await store.update(old.id,d,ch?ph:null)}}
+    else w=await store.set(newId(),{...v,size:'',sizes:sizeDiff('',v.size).put,createdAt:now,rank:now,updatedAt:now,doneAt:v.status==='done'?now:0,...(added?{pics:pm}:{}),log:entry(v.status,v.progress,note,v.step,v.sent,added)},added?ph:null);
+    if(edit===id)close();toast(w==='wait'?'Mạng đang yếu. Giữ trang mở, thay đổi sẽ tự gửi.':said);
   }catch(x){fail(x)}
   $('save').disabled=false;$('save').textContent='Lưu';
 };
@@ -467,10 +510,11 @@ $('del').onclick=async()=>{
   try{const ph=npic(t)?await store.photos(id):null;await store.del(id);close();toast('Đã xóa việc',()=>store.set(id,body,ph).catch(fail))}catch(x){fail(x)}$('del').disabled=false;
 };
 function remote(){ // có người khác sửa đúng việc đang mở
-  if(!edit||!base)return;const t=tasks.find(x=>x.id===edit);
+  if(edit==='')dupe();if(!edit||!base)return;const t=tasks.find(x=>x.id===edit);
   if(!t){$('warn').hidden=false;$('warn').textContent='Việc này vừa bị xóa.';$('save').disabled=true;return}
   if(t.updatedAt===base.updatedAt)return;
-  const v=val();FIELDS.forEach(k=>{if(v[k]===base[k])v[k]=t[k]});base={...t};put(v);hist(t);syncPics(t);
+  const v=val(),z=sizeDiff(base.size,v.size);FIELDS.forEach(k=>{if(v[k]===base[k])v[k]=t[k]});
+  v.size=sizeList(t.size+','+z.add.join(',')).filter(x=>!z.cut.includes(x)).join(', ');base={...t};put(v);hist(t);syncPics(t);
   if(!$('save').disabled){$('warn').hidden=false;$('warn').textContent='Việc này vừa được cập nhật ở nơi khác. Các ô bạn chưa sửa đã lấy giá trị mới.'}
 }
 // Độ ưu tiên: mỗi việc giữ một số rank, số nhỏ đứng trên. Kéo chỉ ghi rank của việc được kéo.
