@@ -96,7 +96,7 @@ main{padding-bottom:64px}
 #lots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#lots button{padding:6px 4px;line-height:1.25;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}#lots b,#lots span{display:block}#lots span{font-size:14.3px}#lots [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #lot{border:1px solid var(--ink);border-radius:0 0 8px 8px;padding:10px;display:grid;gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#prs:empty,#fsum:empty,#fall:empty{display:none}#fall{margin-top:8px}
 .row .lots{grid-column:2/-1;grid-row:2;border:0;border-radius:3px;padding:2px 0 6px;min-height:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;line-height:1.4}.lots span span{display:block}#prs [aria-pressed=true]:before{content:"✓ "}
-#pbar{border:1px solid var(--ink);border-radius:8px;padding:12px;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pbar p{flex:1 1 260px;margin:0}
+#pbar{border:1px solid var(--ink);border-radius:8px;padding:12px;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pbar p{flex:1 1 260px;margin:0}#pbar #pwhy{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
 #pset{border-top:1px solid var(--line);margin-top:32px;padding-block:20px 40px;display:grid;gap:10px}#pset p{margin:0}
 #sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:3px}#sizes button{padding:0;min-height:44px}#sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .addsz{display:flex;gap:8px}.addsz button{flex:none}#sizesel button{padding:6px 12px}#sizesel button:after{content:" ×";opacity:.7}
@@ -144,7 +144,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
   <div id="hero"><div id="big"><p>Tiến độ trung bình</p><div id="pct" class="num">–</div><div class="facts" id="facts"></div></div>
   <div id="side"><h2>Theo nhóm việc</h2><div class="bars" id="groups"></div></div></div>
   <div class="in">
-    <div id="pbar" hidden><p><b>Bật thông báo trên máy này?</b> Bạn sẽ biết ngay khi có cập nhật mới, và được nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.</p><button class="main" id="pon">Bật thông báo</button><button id="plater">Để sau</button></div>
+    <div id="pbar" hidden><p><b>Bật thông báo trên máy này?</b> Bạn sẽ biết ngay khi có cập nhật mới, và được nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.</p><button class="main" id="pon">Bật thông báo</button><button id="plater">Để sau</button><p id="pwhy" role="status" hidden></p></div>
     <div id="tools"><input id="q" type="search" placeholder="Tìm việc, người, nhóm" aria-label="Tìm"><select id="who" aria-label="Người phụ trách"></select><select id="cls" aria-label="Phân loại"></select><select id="sort" aria-label="Sắp xếp"><option value="rank">Độ ưu tiên</option><option value="due">Hạn gần nhất</option><option value="new">Mới cập nhật</option><option value="low">Tiến độ thấp nhất</option></select><button id="add" class="main">Thêm việc</button></div>
     <div class="chips" id="chips" role="group" aria-label="Lọc trạng thái"></div>
     <div id="rows"></div><div id="none"></div>
@@ -202,7 +202,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <script src="lib/firebase-database-compat.js"></script>
 <script src="doc-chu.js?v=1"></script>
 <script src="go-dau.js?v=1"></script>
-<script src="bao.js?v=1"></script>
+<script src="bao.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -723,29 +723,51 @@ const bytes=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 function drawPush(m){
   const on=!!mySub,iphone=/iPhone|iPad/.test(navigator.userAgent),no=canPush&&Notification.permission==='denied';
   $('pbar').hidden=on||!canPush||no||!!keep('td_plater');$('pon2').hidden=on||!canPush||no;$('ptest').hidden=$('poff').hidden=!on;
+  $('pwhy').hidden=!m;$('pwhy').textContent=m||'';
   $('pmsg').textContent=m||(on?'Đang bật trên máy này: báo khi có cập nhật mới, và nhắc cập nhật mỗi 2 giờ từ 8 giờ đến 18 giờ.':no?'Máy này đang chặn thông báo của trang. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền rồi cho phép Thông báo, sau đó tải lại trang.'
     :canPush?'Đang tắt trên máy này.':iphone?'Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở trang từ biểu tượng vừa tạo để bật thông báo.':'Trình duyệt này không nhận được thông báo. Hãy mở trang bằng Chrome.');
 }
-async function pushOn(){
-  if(await Notification.requestPermission()!=='granted'){drawPush(Notification.permission==='denied'?'':'Bạn chưa cho phép thông báo.');return}
-  const b=[$('pon'),$('pon2')];b.forEach(x=>x.disabled=true);drawPush('Đang bật thông báo…');
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+// Đăng ký với dịch vụ thông báo của trình duyệt. Lần đầu sau khi cho phép có thể lỗi tạm thời, nên thử lại.
+async function pushSub(){
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready,key=bytes(await Bao.key());
+  let s=await reg.pushManager.getSubscription();if(s&&!same_(s.options.applicationServerKey,key)){await s.unsubscribe();s=null}
+  for(let i=0;!s;i++)try{s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(e){if(i>1||e.name==='NotAllowedError')throw e;await pause(1500*(i+1))}
+  return s;
+}
+// Nói rõ kẹt ở bước nào và cần làm gì; mã lỗi ở cuối để gửi lại khi cần sửa
+function pushWhy(step,e){
+  const code=(step+' '+(e?.name||'')+' '+(e?.message||'')).trim().slice(0,160),n=+/ntfy (\d+)/.exec(e?.message)?.[1];
+  const t=n===429?'Mạng này đã hết lượt đăng ký trong lúc này. Hãy đổi sang mạng khác (Wi-Fi hoặc 4G/5G) rồi bấm lại.'
+    :n?'Dịch vụ gửi thông báo từ chối máy này, có thể vì mạng đang dùng đã có quá nhiều máy đăng ký. Hãy đổi sang mạng khác (Wi-Fi hoặc 4G/5G) rồi bấm lại.'
+    :step==='A'?(navigator.brave?'Trình duyệt Brave đang tắt dịch vụ thông báo. Hãy mở trang bằng Chrome.':'Trình duyệt chưa đăng ký được với dịch vụ thông báo của Google. Hãy mở trang bằng Chrome, tắt VPN hoặc phần chặn quảng cáo nếu có, rồi bấm lại.')
+    :'Không kết nối được tới ntfy.sh. Hãy tắt VPN hoặc phần chặn quảng cáo nếu có, hoặc đổi mạng, rồi bấm lại.';
+  return'Chưa bật được. '+t+' Mã lỗi: '+code;
+}
+async function pushOn(quiet){
+  quiet=quiet===true;let step='A';
+  const b=[$('pon'),$('pon2')];b.forEach(x=>x.disabled=true);
   try{
-    await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready,key=bytes(await Bao.key());
-    let s=await reg.pushManager.getSubscription();if(s&&!same_(s.options.applicationServerKey,key)){await s.unsubscribe();s=null}
-    s||=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    await Bao.join(s);mySub=s;keep('td_push',String(Date.now()));drawPush();toast('Đã bật thông báo trên máy này');
+    if(!quiet)drawPush('Hãy chọn Cho phép khi điện thoại hỏi…');
+    const ok=await Notification.requestPermission();
+    if(ok!=='granted'){drawPush(ok==='denied'?'':'Bạn chưa cho phép thông báo. Bấm Bật thông báo rồi chọn Cho phép.');return}
+    keep('td_want','1');if(!quiet)drawPush('Đang bật thông báo, có thể mất vài giây…');
+    const s=await pushSub();step='B';
+    for(let i=0;;i++)try{await Bao.join(s);break}catch(e){if(i>1||/ntfy 4/.test(e.message))throw e;await pause(1500*(i+1))}
+    mySub=s;keep('td_push',String(Date.now()));drawPush();toast('Đã bật thông báo trên máy này');
     Bao.plan().catch(e=>console.warn('nhắc',e.message));
-  }catch(e){console.error(e);drawPush('Chưa bật được thông báo. Kiểm tra mạng rồi thử lại.')}
-  b.forEach(x=>x.disabled=false);
+  }catch(e){console.warn('bật thông báo',step,e?.name,e?.message);drawPush(pushWhy(step,e))}
+  finally{b.forEach(x=>x.disabled=false)}
 }
 $('pon').onclick=$('pon2').onclick=pushOn;
 $('plater').onclick=()=>{keep('td_plater','1');drawPush()};
 $('ptest').onclick=async()=>{$('ptest').disabled=true;try{await Bao.test(mySub);drawPush('Đã gửi. Thông báo sẽ hiện sau vài giây.')}catch(e){drawPush(/429/.test(e.message)?'Mạng này đã hết lượt gửi miễn phí trong ngày. Hãy đổi sang mạng khác rồi thử lại.':'Chưa gửi được. Kiểm tra mạng rồi thử lại.')}$('ptest').disabled=false};
-$('poff').onclick=async()=>{const s=mySub;mySub=null;keep('td_plater','1');keep('td_push','');await Bao.leave(s).catch(()=>{});await s.unsubscribe().catch(()=>{});drawPush()};
+$('poff').onclick=async()=>{const s=mySub;mySub=null;keep('td_plater','1');keep('td_push','');keep('td_want','');await Bao.leave(s).catch(()=>{});await s.unsubscribe().catch(()=>{});drawPush()};
 async function pushStart(){
   drawPush();if(!canPush)return;
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.viec){want=e.data.viec;goTo()}});
-  if(Notification.permission!=='granted'||!keep('td_push'))return;
+  if(Notification.permission!=='granted')return;
+  if(!keep('td_push')){if(keep('td_want'))await pushOn(true);return} // lần trước bật chưa xong thì tự thử lại
   try{const reg=await navigator.serviceWorker.register('sw.js');mySub=await reg.pushManager.getSubscription();
     if(!mySub){await pushOn();return}
     drawPush();if(Date.now()-keep('td_push')>12*36e5){await Bao.join(mySub);keep('td_push',String(Date.now()))}await Bao.plan()}catch(e){console.warn('thông báo',e.message)}

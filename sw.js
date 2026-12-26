@@ -1,5 +1,5 @@
 // Phần chạy nền: nhận thông báo đẩy khi trang đang đóng. Không lưu đệm trang.
-importScripts('bao.js?v=1');
+importScripts('bao.js?v=2');
 const ST={todo:'Chưa làm',doing:'Đang làm',blocked:'Đang vướng',done:'Xong'};
 const str=x=>typeof x==='string'?x:'';
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms,Error('slow')))]);

@@ -4,6 +4,7 @@
 {
 const DB='https://bao-com-470f1-default-rtdb.asia-southeast1.firebasedatabase.app',NS='';
 const NTFY='https://ntfy.sh',TOPIC='tdth-9f4c71be02d8a6e35b';
+const KEY='BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
 const HOURS=[8,10,12,14,16,18],AHEAD=48*36e5,VN=7*36e5; // giờ nhắc (giờ Việt Nam), hẹn trước tối đa 48 giờ
 const url=p=>DB+'/tiendo/'+p+'.json'+NS;
 const get=async p=>{const r=await fetch(url(p));if(!r.ok)throw Error('db '+r.status);return r.json()};
@@ -17,7 +18,8 @@ self.Bao={
   // báo cho mọi máy: việc id vừa có cập nhật
   update:(id,from)=>post(TOPIC,{k:'u',id,b:from||''}),
   test:s=>post(TOPIC+'-'+dev(s),{k:'t'}),
-  async key(){const r=await fetch(NTFY+'/v1/config');if(!r.ok)throw Error('ntfy '+r.status);return(await r.json()).web_push_public_key},
+  // khóa công khai của ntfy; không đọc được thì dùng khóa đã biết, lần mở sau sẽ tự đổi nếu khóa khác
+  async key(){try{const r=await fetch(NTFY+'/v1/config');if(r.ok)return(await r.json()).web_push_public_key||KEY}catch{}return KEY},
   // đăng ký, hoặc gia hạn (ntfy xóa máy nào 60 ngày không gia hạn)
   async join(s){const j=s.toJSON(),r=await fetch(NTFY+'/v1/webpush',{method:'POST',body:JSON.stringify({endpoint:j.endpoint,auth:j.keys.auth,p256dh:j.keys.p256dh,topics:[TOPIC,TOPIC+'-'+dev(s)]})});if(!r.ok)throw Error('ntfy '+r.status)},
   leave(s){const j=s.toJSON();return fetch(NTFY+'/v1/webpush',{method:'DELETE',body:JSON.stringify({endpoint:j.endpoint,auth:j.keys.auth})})},
