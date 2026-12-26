@@ -57,7 +57,7 @@ function ve(dt){g.clearRect(0,0,W,H);const tet=mua==='tet',den=toi.matches;
     g.restore()});g.globalAlpha=1}
 function chay(t){cho=0;if(mua==='thuong'||document.hidden)return;
   if(it.matches){ve(0);return}
-  if(!window.dangPhim&&t-truoc>10){ve(Math.min(.05,(t-truoc)/1000));truoc=t}
+  if(!window.dangPhim&&!window.dangBang&&t-truoc>10){ve(Math.min(.05,(t-truoc)/1000));truoc=t}
   cho=requestAnimationFrame(chay)}
 const lai=()=>{if(!cho)cho=requestAnimationFrame(chay)};
 function doi(){const m=nay();if(m!==mua){mua=m;ds=[];root.dataset.mua=m;

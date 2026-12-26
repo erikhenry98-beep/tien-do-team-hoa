@@ -145,9 +145,33 @@ header .in{padding-block:8px 0;gap:0 12px}header h1{font-size:19.8px}nav{order:3
 dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 @media(max-width:380px){header .in{gap:0 4px}nav a{padding:0 4px}#clock{padding-inline:5px}}
 @media(max-width:345px){#big{column-gap:6px}#big>p{font-size:15px}#facts{font-size:13px;column-gap:6px}#facts b{font-size:17px}#pct{font-size:76px}#pct.full{font-size:58px}}
+/* Kính lỏng: cụm số liệu đầu trang và bảng chi tiết. Viền sáng vẽ bằng mặt nạ, nền mờ chỉ ở lớp ngoài cùng cho nhẹ máy */
+:root{--gl:light-dark(#ffffff80,#ffffff14);--gl2:light-dark(#ffffff9e,#ffffff17);--rim:linear-gradient(145deg,light-dark(#fff,#ffffffa6),light-dark(#ffffff59,#ffffff1f) 30%,light-dark(#0000001f,#ffffff0d) 62%,light-dark(#fff,#ffffff70));--edge:inset 0 1px 1px light-dark(#fff,#ffffff38),inset 0 -1px 1px light-dark(#ffffff80,#ffffff14),0 1px 3px light-dark(#0000001f,#0000004d);
+--m1:light-dark(#35c98166,#1fae6a73);--m2:light-dark(#5ab8ff59,#2f7fd666);--m3:light-dark(#ffb84d59,#e0683c5c)}
+:root[data-mua=noel]{--m2:light-dark(#ff6b6b4d,#d8343c70);--m3:light-dark(#ffd34d66,#d99a2e5c)}
+:root[data-mua=tet]{--m1:light-dark(#ff8a5c73,#e0402f80);--m2:light-dark(#ffcf3380,#d99a2e6b);--m3:light-dark(#ff9db566,#c2185b66)}
+#big{background-image:radial-gradient(circle at 96% 8%,var(--m2),transparent 46%),radial-gradient(circle at 58% 104%,var(--m1),transparent 52%),radial-gradient(circle at 104% 88%,var(--m3),transparent 44%)}
+#facts{position:relative}
+#facts:before,#info:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:2}
+#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:8px;padding:10px;border-radius:28px;background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:0 10px 30px light-dark(#0000001f,#00000059)}
+#facts button{margin:0;padding:4px 14px;border-radius:99px;background:var(--gl2);box-shadow:var(--edge);display:flex;align-items:center;white-space:nowrap;transition:transform .16s,background .16s}
+#facts button:after{display:none}#facts button:hover{background:light-dark(#fff,#ffffff2b)}#facts button:active,#info button:active{transform:scale(.96)}
+#facts .hot{background:light-dark(#ffb36bb3,#ff7a3d5c)}
+#info{position:fixed;margin:auto;width:min(640px,calc(100vw - 16px));height:min(92dvh,880px);border-radius:34px;background:light-dark(#f4f7f6b8,#0d1110a3);box-shadow:0 24px 70px #00000080,inset 0 0 26px light-dark(#ffffff80,#ffffff1a);overflow:hidden}
+#info:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 8% 4%,var(--m1),transparent 42%),radial-gradient(circle at 100% 26%,var(--m2),transparent 40%),radial-gradient(circle at 14% 82%,var(--m3),transparent 42%),radial-gradient(circle at 92% 100%,var(--m1),transparent 38%)}
+#info::backdrop{background:light-dark(#0000002e,#00000059)}
+body:has(#info[open])>:is(header,main,#tuyet){filter:blur(16px) saturate(160%)}
+#info h2{font-size:20px;white-space:nowrap}#info .top{border:0;padding:16px 14px 0 20px}#info .top button{border:0;border-radius:99px;background:var(--gl2);box-shadow:var(--edge)}#info #iclose{width:44px;padding:0;font-size:24px;line-height:1}#info .chips{margin:0 -14px 0 -20px;padding:12px 14px}#info .chips button{padding:0 16px}#info .chips [aria-pressed=true]{background:light-dark(#111,#f2f5f4);color:light-dark(#fff,#0b0f0d);font-weight:600}
+#ibody{padding:4px 14px 26px;-webkit-mask:linear-gradient(transparent,#000 12px);mask:linear-gradient(transparent,#000 12px)}#ibody h3{margin:20px 8px 10px}#ibody h3:first-child{margin-top:12px}#ibody>p{margin:8px 8px 12px}#ibody .soft{color:light-dark(#454d49,#c3cac6)}
+#ibody .ct,#ibody>.tb{border:0;border-radius:22px;background:var(--gl2);box-shadow:var(--edge);padding:13px 16px;margin-bottom:9px}#ibody>.tb{border-collapse:separate;border-spacing:0;padding:8px 14px}#ibody .tb :is(th,td){border-color:light-dark(#0000001a,#ffffff1f)}#ibody .tb tbody tr:last-child>*{border-bottom:0}#ibody .day time{padding-top:14px;text-align:center}
+@media(prefers-reduced-transparency:reduce){#info{background:var(--bg)}}
+@media(max-width:760px){#big{gap:4px 10px;padding-right:10px!important}#big>p{font-size:15px}#pct{font-size:73px}#pct.full{font-size:52px}
+#facts{grid-template-columns:auto auto;gap:5px 7px!important;padding:7px;border-radius:26px;justify-content:stretch}#facts button{display:grid;min-height:32px;padding:0 12px 0 10px;font-size:14px}#facts button span{text-decoration:none}#facts b{font-size:19px}}
+@media(max-width:345px){#pct{font-size:58px}#pct.full{font-size:42px}#facts b{font-size:16px}#facts button{padding:0 9px 0 7px;font-size:13px}#info h2{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){#info[open]{animation:kinh .32s cubic-bezier(.2,1.2,.35,1)}#info[open]::backdrop{animation:mo .25s}@keyframes kinh{from{transform:translateY(40px) scale(.93)}}@keyframes mo{from{opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="mua.js?v=6"></script>
+<script src="mua.js?v=7"></script>
 </head>
 <body>
 <header><div class="in"><h1>Tiến độ Team Hoa</h1><nav aria-label="Trang"><a href="#cong-viec">Công việc</a><a href="#bao-cao">Báo cáo</a></nav><div id="sync" role="status"><i></i><span>Đang kết nối</span></div><time id="clock"><b></b><span></span></time></div></header>
@@ -210,7 +234,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
   <div id="hist"></div>
   <datalist id="grps"></datalist>
 </form></dialog>
-<dialog id="info" aria-labelledby="it"><div class="top"><div><h2 id="it" tabindex="-1"></h2><button id="icopy">Sao chép</button><button id="iclose">Đóng</button></div><div class="chips" id="itabs" role="group" aria-label="Chọn mục"></div></div><div id="ibody"></div></dialog>
+<dialog id="info" aria-labelledby="it"><div class="top"><div><h2 id="it" tabindex="-1"></h2><button id="icopy">Sao chép</button><button id="iclose" aria-label="Đóng">×</button></div><div class="chips" id="itabs" role="group" aria-label="Chọn mục"></div></div><div id="ibody"></div></dialog>
 <dialog id="view" aria-label="Xem ảnh"><img alt="Ảnh truyền In"><button type="button">Đóng</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
@@ -358,7 +382,7 @@ function render(){
   const n=tasks.length,done=tasks.filter(t=>t.status==='done').length,l=tasks.filter(late).length,b=tasks.filter(t=>t.status==='blocked').length;
   const F=fileSum();
   $('pct').className='num'+(n&&avg(tasks)===100?' full':'');$('pct').innerHTML=n?avg(tasks)+'<small>%</small>':'0<small>%</small>';
-  $('facts').innerHTML=[[done+'/'+n,'việc xong','xong'],[l,'quá hạn','han'],[b,'đang vướng','vuong'],...(F.all?[[F.n+'/'+F.all,'file đã truyền','truyen'],[F.doing,'file đang làm','lam'],[F.left,'file còn lại','con']]:[])].map(x=>`<button data-i="${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('');
+  $('facts').innerHTML=[[done+'/'+n,'việc xong','xong'],[l,'quá hạn','han'],[b,'đang vướng','vuong'],...(F.all?[[F.n+'/'+F.all,'file đã truyền','truyen'],[F.doing,'file đang làm','lam'],[F.left,'file còn lại','con']]:[])].map(x=>`<button data-i="${x[2]}"${x[0]&&/han|vuong/.test(x[2])?' class="hot"':''}><b>${x[0]}</b><span>${x[1]}</span></button>`).join('');
   const gs=[...uniq('group'),''].map(g=>[g||'Chưa phân nhóm',tasks.filter(t=>t.group===g)]).filter(g=>g[1].length);
   $('groups').innerHTML=gs.length?gs.slice(0,6).map(([g,a])=>bar(g,avg(a),`${a.filter(t=>t.status==='done').length}/${a.length} việc xong`,'nhom|'+g)).join('')+(gs.length>6?`<p class="soft">và ${gs.length-6} nhóm khác</p>`:''):'<p class="soft">Mỗi nhóm việc sẽ có một thanh tiến độ ở đây.</p>';
   const w=$('who'),cur=w.dataset.v??w.value,os=owners();
@@ -462,7 +486,7 @@ function drawInfo(){
   $('it').textContent=h;if($('itabs')._h!==tb){$('itabs')._h=tb;$('itabs').innerHTML=tb}
   if($('ibody')._h!==b){const y=$('ibody').scrollTop;$('ibody')._h=b;$('ibody').innerHTML=b;$('ibody').scrollTop=y}
 }
-function openInfo(k){info=k;drawInfo();$('ibody').scrollTop=0;if(!$('info').open){$('info').showModal();$('it').focus()}$('itabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+function openInfo(k){info=k;window.dangBang=true;drawInfo();$('ibody').scrollTop=0;if(!$('info').open){$('info').showModal();$('it').focus()}$('itabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
 const infoText=()=>$('it').textContent.toUpperCase()+' ('+when(Date.now())+')\n\n'+$('ibody').innerText.replace(/\t/g,' | ').replace(/\n{3,}/g,'\n\n').trim();
 function data(){
   const from=parse(plus(1-range)).getTime();
@@ -809,6 +833,7 @@ $('found').onclick=e=>{if(e.target.closest('[data-x]')){$('q').value='';find();$
 $('facts').onclick=$('pct').onclick=$('groups').onclick=$('people').onclick=$('kpis').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(b.dataset.i==='log')$('log').previousElementSibling.scrollIntoView({behavior:'smooth'});else if(tasks.length)openInfo(b.dataset.i)};
 $('itabs').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openInfo(b.dataset.i)};
 $('ibody').onclick=e=>{const b=e.target.closest('[data-v]'),t=b&&tasks.find(x=>x.id===b.dataset.v);if(!t)return;openEd(t);if(b.dataset.l){toLot(b.dataset.l);$('lots').scrollIntoView({block:'center'})}};
+$('info').addEventListener('close',()=>window.dangBang=false);
 $('iclose').onclick=()=>$('info').close();$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};
 $('icopy').onclick=async()=>{let m='Đã sao chép. Dán vào Zalo, email hoặc nơi bạn cần.';try{await navigator.clipboard.writeText(infoText())}catch{m='Trình duyệt không cho sao chép.'}$('icopy').textContent=m[0]==='Đ'?'Đã chép':'Không chép được';setTimeout(()=>$('icopy').textContent='Sao chép',2500)};
 $('cls').onchange=$('who').onchange=$('sort').onchange=render;
