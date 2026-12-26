@@ -91,6 +91,7 @@ main{padding-bottom:64px}
 #size:after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}#size[aria-expanded=true]:after{transform:translateY(-20%) rotate(225deg)}
 #sizebox{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px}#sizebox label{display:block}
 #clock{border:1px solid var(--line);border-radius:6px;padding:3px 9px;display:grid;justify-items:end;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}#clock b{font-size:16px}#clock span{font-size:12px;color:var(--soft)}
+.pn{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.rn{flex:0 1 auto;max-width:80%;min-height:0;padding:5px 10px;text-align:left;line-height:1.35;margin-bottom:4px}.rn b{display:block}.rn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
 .fr{display:block}#filebox{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px}#filebox[hidden]{display:none}#prs [aria-pressed=true]:before{content:"✓ "}
 #sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:3px}#sizes button{padding:0;min-height:44px}#sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .addsz{display:flex;gap:8px}.addsz button{flex:none}#sizesel button{padding:6px 12px}#sizesel button:after{content:" ×";opacity:.7}
@@ -174,7 +175,8 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
   <label class="h">Nhóm việc<input id="group" list="grps" maxlength="80" autocomplete="off"></label>
   <label class="h">Hạn<input id="due" type="date"></label>
   <label><span>Tiến độ: <b id="pv">0%</b></span><input id="progress" type="range" min="0" max="100" step="5" value="0"></label>
-  <label>Ghi chú cho lần cập nhật này<textarea id="note" rows="2" maxlength="1000" placeholder="Đã làm gì, đang vướng gì"></textarea></label>
+  <label>Ghi chú cho lần cập nhật này<textarea id="note" rows="2" lang="vi" autocapitalize="sentences" placeholder="Đã làm gì, cần sửa gì"></textarea></label>
+  <div><label class="chk"><input id="telex" type="checkbox"><span>Bàn phím không ra dấu? Bật gõ Telex của trang</span></label><span class="sm soft" id="telexh" hidden>Gõ "caapj nhaatj" rồi bấm dấu cách, chữ thành "cập nhật".</span></div>
   <label>Người cập nhật<select id="me"></select></label>
   <div class="acts"><button class="main" id="save" type="submit">Lưu</button><button type="button" id="cancel">Đóng</button><button type="button" id="del">Xóa việc</button></div>
   <div id="hist"></div>
@@ -185,6 +187,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
 <script src="doc-chu.js?v=1"></script>
+<script src="go-dau.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -262,7 +265,8 @@ const dueText=t=>{if(!t.due)return'';const n=days(t.due);if(t.status==='done')re
 const pill=t=>late(t)?`<span class="pill hot">Quá hạn ${-days(t.due)} ngày</span>`:t.status==='blocked'?'<span class="pill hot">Đang vướng</span>':`<span class="pill">${t.sent?'Đã truyền In':ST[t.status]}</span>`;
 const canDrag=t=>$('sort').value==='rank'&&t.status!=='done'&&writable();
 const byRank=(a,b)=>a.rank-b.rank||a.id.localeCompare(b.id);
-const rowHtml=t=>`<button class="tick" data-tick aria-label="${t.status==='done'?'Mở lại':'Đánh dấu xong'}: ${esc(t.title)}" ${writable()?'':'disabled'}><span>${t.status==='done'?'✓':''}</span></button><button class="open" data-open><strong>${esc(t.title)}</strong><span class="sm soft">${[...(files(t)?[t.kind,t.batch].filter(Boolean):tag(t)),t.owner||'Chưa giao',stepOf(t),t.group===GROUP?'':t.group,dueText(t),npic(t)?npic(t)+' ảnh':''].filter(Boolean).map(esc).join(' · ')}</span>${fileRow(t)}</button><div class="prog"><div class="sm">${t.progress}%</div><div class="track" style="margin-top:2px"><i style="width:${t.progress}%"></i></div></div><div>${pill(t)}</div>${canDrag(t)?`<button class="grip" data-grip aria-label="Kéo để đổi độ ưu tiên: ${esc(t.title)}. Dùng phím mũi tên lên, xuống nếu có bàn phím."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>`:''}`;
+const rowHtml=t=>`<button class="tick" data-tick aria-label="${t.status==='done'?'Mở lại':'Đánh dấu xong'}: ${esc(t.title)}" ${writable()?'':'disabled'}><span>${t.status==='done'?'✓':''}</span></button><button class="open" data-open><strong>${esc(t.title)}</strong><span class="sm soft">${[...(files(t)?[t.kind,t.batch].filter(Boolean):tag(t)),t.owner||'Chưa giao',stepOf(t),t.group===GROUP?'':t.group,dueText(t),npic(t)?npic(t)+' ảnh':''].filter(Boolean).map(esc).join(' · ')}</span>${fileRow(t)}</button><div class="prog"><div class="pn"><span class="sm">${t.progress}%</span>${noteRow(t)}</div><div class="track" style="margin-top:2px"><i style="width:${t.progress}%"></i></div></div><div>${pill(t)}</div>${canDrag(t)?`<button class="grip" data-grip aria-label="Kéo để đổi độ ưu tiên: ${esc(t.title)}. Dùng phím mũi tên lên, xuống nếu có bàn phím."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>`:''}`;
+const noteRow=t=>{const l=logs(t).find(l=>l.n);return l?`<button class="rn sm" data-open aria-label="Xem ghi chú: ${esc(t.title)}"><b>Ghi chú ${esc(new Date(+l.t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}))}${by(l.by)?' · '+esc(by(l.by)):''}</b><span>${esc(l.n)}</span></button>`:''};
 const fileRow=t=>{const f=files(t);return f?`<span class="sm fr"><b>Đã truyền ${f.n}/${f.all} file</b>${f.on.length?': '+esc(f.on.join(', ')):''}</span><span class="sm fr">${f.left?`<b>Còn lại ${f.left} file</b>: ${esc(offText(f))}`:'Không còn file nào'}</span>`:''};
 const els=new Map();
 function rows(list){
@@ -517,8 +521,19 @@ $('pics').onclick=e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)retu
   if(e.target.closest('.x')){if(pics[k].fresh)delete pics[k];else{pics[k].gone=true;$('picmsg').textContent='Ảnh sẽ bị xóa khi bạn bấm Lưu.'}drawPics()}
   else if(e.target.closest('.see')){$('view').firstChild.src=pics[k].src;$('view').showModal()}};
 $('view').onclick=()=>$('view').close();
+// Gõ Telex ngay trong trang: đổi từng từ khi bấm dấu cách, dấu câu hoặc xuống dòng. Lựa chọn nhớ theo từng máy.
+let telex=false;try{telex=localStorage.getItem('td_telex')==='1'}catch{}
+const showTelex=()=>{$('telex').checked=telex;$('telexh').hidden=!telex};showTelex();
+$('telex').onchange=()=>{telex=$('telex').checked;try{localStorage.setItem('td_telex',telex?'1':'')}catch{}showTelex();if(telex){$('note').value=$('note').value.replace(/[\p{L}\p{M}\p{N}]+/gu,goDau)}$('note').focus()};
+function noteWord(end){ // từ nằm ngay trước vị trí end
+  const n=$('note'),m=/[\p{L}\p{M}\p{N}]+$/u.exec(n.value.slice(0,end));if(!telex||!m)return;const w=goDau(m[0]);if(w!==m[0]){const c=n.selectionStart+w.length-m[0].length;n.setRangeText(w,end-m[0].length,end);n.setSelectionRange(c,c)}}
+const noteType=()=>{const n=$('note'),c=n.selectionStart;if(c===n.selectionEnd&&c>1&&/[^\p{L}\p{M}\p{N}]/u.test(n.value[c-1]))noteWord(c-1)};
+const noteEnd=()=>noteWord($('note').value.length);
+$('note').addEventListener('input',e=>{if(!e.isComposing&&/^insert/.test(e.inputType||''))noteType()});
+$('note').addEventListener('compositionend',()=>setTimeout(noteType));
+$('note').addEventListener('blur',noteEnd);
 $('f').onsubmit=async e=>{
-  e.preventDefault();typed();const v=val(),note=$('note').value.trim();if(!v.title){$('title').focus();return}
+  e.preventDefault();typed();noteEnd();const v=val(),note=$('note').value.trim().slice(0,1000);if(!v.title){$('title').focus();return}
   if(busy)return;
   const id=edit,old=same(v),now=Date.now(),mine=pics,ph={},pm={};let added=0,ch=false;
   for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now};pm[k]=1;added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
