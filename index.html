@@ -81,6 +81,7 @@ main{padding-bottom:64px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(24px,4vw,64px)}
 .list{list-style:none;padding:0;margin:14px 0 0}
 .list li{border-top:1px solid var(--line);padding:11px 0;overflow-wrap:anywhere}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tri select{padding-inline:8px 4px}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:5px;font-weight:500;font-size:15px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #sentbox{border:1px solid var(--line);border-radius:8px;padding:6px 14px 14px;display:grid;gap:8px}
@@ -138,8 +139,8 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 <dialog id="dlg" aria-labelledby="dt"><form id="f" method="dialog">
   <h2 id="dt" tabindex="-1" style="outline:0">Thêm việc</h2><p id="warn" hidden></p>
   <label>Tên việc<input id="title" required maxlength="200" autocomplete="off"></label>
-  <label class="h">Phân loại<select id="kind"></select></label>
-  <label class="h">Loại lô<select id="batch"></select></label>
+  <div class="tri"><label>Phân loại<select id="kind"></select></label><label>Loại lô<select id="batch"></select></label><label>Số size<select id="size"></select></label></div>
+  <label id="sizebox" hidden>Size tự nhập<input id="sizex" maxlength="40" autocomplete="off" placeholder="Ví dụ: 510#"></label>
   <fieldset><legend>Người phụ trách (chọn được nhiều người)</legend><div class="pick" id="owner"></div></fieldset>
   <label>Trạng thái<select id="status"></select></label>
   <div id="sentbox" hidden><label class="chk"><input id="sent" type="checkbox">Đã truyền In</label>
@@ -166,9 +167,10 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ST={todo:'Chưa làm',doing:'Đang làm',blocked:'Đang vướng',done:'Xong'};
 const TEAM=['Minh','Anh','Trinh','Hồng','Hiền'],STEPS=['Chỉnh lý 3D','Đang dán hoa'],GROUP='Team Hoa';
 const KINDS=['RS','EVA','MCP','IP','Khuôn In'],BATCHES=['Mẫu','Ưu Tiên','Toàn Lô'],MAXPIC=6;
+const SIZES=Array.from({length:99},(_,i)=>String(10+i*5).padStart(3,'0')+'#'); // 010# đến 500#, cách nhau 5
 // Dùng chung cơ sở dữ liệu với trang báo cơm, ở nhánh riêng /tiendo.
 const DB='https://bao-com-470f1-default-rtdb.asia-southeast1.firebasedatabase.app',PATH='tiendo'; // tasks: công việc, photos: ảnh, tách riêng để danh sách tải nhanh
-const FIELDS=['title','kind','batch','owner','sent','step','group','due','status','progress'];
+const FIELDS=['title','kind','batch','size','owner','sent','step','group','due','status','progress'];
 const RANGES={1:'Hôm nay',7:'7 ngày',30:'30 ngày'};
 let tasks=[],real=[],loaded=false,problem='',demo=false,online=false,root=null;
 let me='';try{me=localStorage.getItem('td_me')||''}catch{}
@@ -189,10 +191,10 @@ const fill=(i,a,v,none)=>{$(i).innerHTML=['',...new Set(v?[...a,v]:a)].map(o=>`<
 // owner là một chuỗi, nhiều người cách nhau bằng dấu phẩy.
 const people=t=>t.owner.split(',').map(x=>x.trim()).filter(Boolean);
 const owners=()=>[...new Set([...TEAM,...tasks.flatMap(people)])];
-const tag=t=>[t.kind,t.batch].filter(Boolean),npic=t=>Object.keys(t.pics).length;
+const tag=t=>[t.kind,t.batch,t.size&&'size '+t.size].filter(Boolean),npic=t=>Object.keys(t.pics).length;
 const by=n=>typeof n==='string'?n:'';
 // Dữ liệu dùng chung có thể thiếu trường, nên chuẩn hóa trước khi vẽ.
-const norm=(id,d)=>({id,title:String(d.title||'Không tên'),owner:String(d.owner||''),kind:String(d.kind||''),batch:String(d.batch||''),sent:d.sent===true&&d.status==='done',pics:d.pics&&typeof d.pics==='object'?d.pics:{},group:String(d.group||''),step:String(d.step||''),due:parse(d.due)?d.due:'',status:Object.hasOwn(ST,d.status)?d.status:'todo',progress:Math.min(100,Math.max(0,Math.round(+d.progress)||0)),createdAt:+d.createdAt||0,rank:Number.isFinite(d.rank)?d.rank:+d.createdAt||0,updatedAt:+d.updatedAt||0,doneAt:+d.doneAt||0,log:d.log&&typeof d.log==='object'?d.log:{}});
+const norm=(id,d)=>({id,title:String(d.title||'Không tên'),owner:String(d.owner||''),kind:String(d.kind||''),batch:String(d.batch||''),size:String(d.size||''),sent:d.sent===true&&d.status==='done',pics:d.pics&&typeof d.pics==='object'?d.pics:{},group:String(d.group||''),step:String(d.step||''),due:parse(d.due)?d.due:'',status:Object.hasOwn(ST,d.status)?d.status:'todo',progress:Math.min(100,Math.max(0,Math.round(+d.progress)||0)),createdAt:+d.createdAt||0,rank:Number.isFinite(d.rank)?d.rank:+d.createdAt||0,updatedAt:+d.updatedAt||0,doneAt:+d.doneAt||0,log:d.log&&typeof d.log==='object'?d.log:{}});
 const logs=t=>Object.values(t.log).filter(l=>l&&+l.t).sort((a,b)=>b.t-a.t);
 const toast=(m,undo,print)=>{const tx=$('toast').children[1];tx.hidden=!print;tx.onclick=()=>{$('toast').hidden=true;print()};clearTimeout(toastT);$('toast').hidden=false;$('toast').firstChild.textContent=m;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};toastT=setTimeout(()=>$('toast').hidden=true,undo?9000:4000)};
 const fail=e=>{console.error(e?.code,e?.message);const m=/permission/i.test((e?.code||'')+e?.message)?'Chưa mở quyền ghi trong Firebase Rules.':e?.message==='gone'?'Việc này vừa bị xóa.':'Chưa lưu được. Kiểm tra mạng rồi thử lại.';if($('dlg').open){$('warn').hidden=false;$('warn').textContent=m;$('warn').scrollIntoView({block:'nearest'})}else toast(m)};
@@ -296,14 +298,17 @@ function text(){
   return L.join('\n');
 }
 // Hộp chỉnh sửa
-const val=()=>({title:$('title').value.trim(),kind:$('kind').value,batch:$('batch').value,owner:[...$('owner').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o).join(', '),sent:$('status').value==='done'&&$('sent').checked,group:$('group').value.trim(),step:$('step').value,due:$('due').value,status:$('status').value,progress:+$('progress').value});
+const val=()=>({title:$('title').value.trim(),kind:$('kind').value,batch:$('batch').value,size:$('size').value==='*'?$('sizex').value.trim().replace(/^\d+$/,x=>x.padStart(3,'0')+'#'):$('size').value,owner:[...$('owner').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o).join(', '),sent:$('status').value==='done'&&$('sent').checked,group:$('group').value.trim(),step:$('step').value,due:$('due').value,status:$('status').value,progress:+$('progress').value});
 const showStep=()=>{const s=$('status').value;$('stepbox').hidden=s!=='doing';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length;$('sent').parentNode.hidden=s!=='done'};
+const putSize=v=>{const own=v&&!SIZES.includes(v);
+  $('size').innerHTML='<option value="">Chọn</option><option value="*">Tự nhập</option>'+SIZES.map(x=>`<option>${x}</option>`).join('');
+  $('size').value=own?'*':v;$('sizex').value=own?v:'';$('sizebox').hidden=!own};
 const put=v=>{const on=people(v);$('owner').innerHTML=[...new Set([...TEAM,...on])].map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${on.includes(o)}">${esc(o)}</button>`).join('');
-  fill('kind',KINDS,v.kind||'','Chọn loại');fill('batch',BATCHES,v.batch||'','Chọn loại lô');$('sent').checked=!!v.sent;fill('step',STEPS,v.step||'','Chọn công đoạn');FIELDS.forEach(k=>{if(k!=='owner'&&k!=='sent')$(k).value=v[k]??''});showStep();$('pv').textContent=v.progress+'%'};
+  fill('kind',KINDS,v.kind||'','Chọn');fill('batch',BATCHES,v.batch||'','Chọn');putSize(v.size||'');$('sent').checked=!!v.sent;fill('step',STEPS,v.step||'','Chọn công đoạn');FIELDS.forEach(k=>{if(k!=='owner'&&k!=='sent'&&k!=='size')$(k).value=v[k]??''});showStep();$('pv').textContent=v.progress+'%'};
 function hist(t){$('hist').innerHTML=t&&logs(t).length?`<h3>Lịch sử</h3><ul class="list">${logs(t).slice(0,20).map(l=>`<li>${esc(state(l))}, ${+l.p||0}%${l.n?': '+esc(l.n):''}<div class="sm soft">${esc([when(l.t),by(l.by)].filter(Boolean).join(' · '))}</div></li>`).join('')}</ul>`:''}
 function openEd(t){
   pics={};edit=t?t.id:'';base=t?{...t}:null;
-  put(t||{title:'',kind:'',batch:'',sent:false,owner:$('who').value,step:'',group:GROUP,due:'',status:'todo',progress:0});
+  put(t||{title:'',kind:'',batch:'',size:'',sent:false,owner:$('who').value,step:'',group:GROUP,due:'',status:'todo',progress:0});
   $('note').value='';fill('me',TEAM,me,'Chọn tên bạn');$('warn').hidden=true;$('picmsg').textContent='';$('dt').textContent=t?'Cập nhật việc':'Thêm việc';
   $('del').hidden=!t;$('del').textContent='Xóa việc';$('save').disabled=!writable();$('del').disabled=!writable();hist(t);drawPics();syncPics(t);
   if(!$("dlg").open)$("dlg").showModal();$("dt").focus();$("dlg").scrollTop=0;
@@ -314,6 +319,7 @@ $('cancel').onclick=close;
 $('status').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('progress').oninput=()=>{const p=+$('progress').value,s=$('status');$('pv').textContent=p+'%';if(p===100)s.value='done';else if(s.value==='done'||(s.value==='todo'&&p>0))s.value='doing';showStep()};
 $('status').onchange=()=>{const s=$('status').value,p=$('progress');if(s==='done')p.value=100;else if(s==='todo')p.value=0;else if(+p.value===100)p.value=90;$('pv').textContent=p.value+'%';showStep()};
+$('size').onchange=()=>{const own=$('size').value==='*';$('sizebox').hidden=!own;if(own)$('sizex').focus()};
 $('owner').onclick=e=>{const b=e.target.closest('[data-o]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
 // Ảnh trong hộp đang mở: {mã: {src, fresh: chưa lưu, gone: sẽ xóa khi lưu}}
 const okPic=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x);
@@ -459,14 +465,14 @@ $('q').oninput=$('cls').onchange=$('who').onchange=$('sort').onchange=render;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Đã sao chép. Dán vào Zalo, email hoặc nơi bạn cần.')}catch{toast('Trình duyệt không cho sao chép.')}};
 $('csv').onclick=()=>{
   const c=s=>'"'+String(s).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
-  const body='\ufeff'+[['Tên việc','Phân loại','Loại lô','Người phụ trách','Nhóm','Hạn','Trạng thái','Công đoạn','Tiến độ (%)','Đã truyền In','Số ảnh','Ghi chú gần nhất'],...tasks.map(t=>[t.title,t.kind,t.batch,t.owner,t.group,t.due,ST[t.status],stepOf(t),t.progress,t.sent?'Có':'',npic(t),lastNote(t)])].map(r=>r.map(c).join(',')).join('\r\n');
+  const body='\ufeff'+[['Tên việc','Phân loại','Loại lô','Size','Người phụ trách','Nhóm','Hạn','Trạng thái','Công đoạn','Tiến độ (%)','Đã truyền In','Số ảnh','Ghi chú gần nhất'],...tasks.map(t=>[t.title,t.kind,t.batch,t.size,t.owner,t.group,t.due,ST[t.status],stepOf(t),t.progress,t.sent?'Có':'',npic(t),lastNote(t)])].map(r=>r.map(c).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='tien-do-'+plus(0)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 function setDemo(on){
   demo=on;first=true;
   if(on){const now=Date.now(),D=864e5;
     tasks=[['Cổng hoa tiệc cưới','Minh','doing',70,2,'Còn chỉnh phần vòm',0,0],['Bảng tên bằng hoa','Anh, Hồng','doing',55,1,'Dán xong nửa bên trái',0,1],['Hoa bàn tiệc','Trinh','done',100,-3,'Đã giao khách',1],['Phông nền chụp ảnh','Hồng','blocked',40,-2,'Chờ hoa về thêm',1],['Mẫu hộp quà hoa','Hiền','doing',85,4,'Đợi duyệt mẫu',2,0],['Hoa trang trí cầu thang','Trinh','todo',0,6,'',5]]
-    .map((a,i)=>{const t=now-a[6]*D-i*6e5;return norm('m'+i,{title:a[0],owner:a[1],kind:KINDS[i%5],batch:BATCHES[i%3],sent:a[2]==='done',group:GROUP,step:STEPS[a[7]]||'',status:a[2],progress:a[3],due:plus(a[4]),createdAt:now-9*D+i,updatedAt:t,doneAt:a[2]==='done'?t:0,log:{a:{t,s:a[2],p:a[3],n:a[5],k:a[2]==='doing'?STEPS[a[7]]:''}}})})}
+    .map((a,i)=>{const t=now-a[6]*D-i*6e5;return norm('m'+i,{title:a[0],owner:a[1],kind:KINDS[i%5],batch:BATCHES[i%3],size:SIZES[10+i*3],sent:a[2]==='done',group:GROUP,step:STEPS[a[7]]||'',status:a[2],progress:a[3],due:plus(a[4]),createdAt:now-9*D+i,updatedAt:t,doneAt:a[2]==='done'?t:0,log:{a:{t,s:a[2],p:a[3],n:a[5],k:a[2]==='doing'?STEPS[a[7]]:''}}})})}
   else tasks=real;
   render();
 }
