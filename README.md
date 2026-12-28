@@ -21,4 +21,4 @@ Một mã có thể có nhiều phân loại: `kind` là một chuỗi, cách nh
 
 Mã có từ 2 phân loại: `who/<phân loại>` ghi ai làm loại nào (`owner` vẫn là tất cả mọi người của mã), và mỗi size ghi thêm phân loại ở đầu (`RS 220#`, `EVA 220#` là 2 file). Size không có phân loại ở đầu là size chưa chia.
 
-Ghi chú: mỗi lần lưu là một mục mới trong `log` (trường `n`), không đè ghi chú cũ. Danh sách hiện 3 ghi chú mới nhất; ghi chú bị ẩn có `h: true` và vẫn nằm trong Lịch sử.
+Ghi chú: mỗi lần lưu là một mục mới trong `log` (trường `n`), không đè ghi chú cũ. Ghi chú đã xác nhận có `ok: {t, by}` và hiện tick xanh. Danh sách hiện tối đa 3 ghi chú, chưa ok đứng trước.
