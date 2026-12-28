@@ -247,7 +247,7 @@ body:has(#info[open])>:is(header,main,#tuyet){filter:blur(16px) saturate(160%)}
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="doc-chu.js?v=20261228"></script>
+<script src="doc-chu.js?v=20261228b"></script>
 <script src="go-dau.js?v=1"></script>
 <script src="bao.js?v=3"></script>
 <script>
@@ -784,7 +784,7 @@ function reader(p,c){
     v.width=Math.min(1200,shot.width);v.height=Math.round(v.width*shot.height/shot.width);draw()};
   const got=r=>{list=r.lines;frm=r.mark;q('area').hidden=false;
     if(r.pic){q('strip').src=r.pic.toDataURL();q('strip').hidden=false}else q('strip').hidden=true;
-    if(!q('shot').hidden)draw();const m=c.show(list,r.mark,!q('shot').hidden);lines();if(m.open&&q('shot').hidden)area();msg(m.open?m.text:m)};
+    if(!q('shot').hidden)draw();const m=c.show(list,r.mark,!q('shot').hidden,r.screen);lines();if(m.open&&q('shot').hidden)area();msg(m.open?m.text:m)};
   const ask=async(src,f)=>{lock(true);const mine=pics;let stage='img';
     try{const s=await src(k=>stage=k);if(mine!==pics||!$('dlg').open)return;f(s)}
     catch(e){console.error(e);if(mine===pics)msg(stage==='img'?'Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.':stage==='load'?'Chưa tải được bộ đọc chữ. Kiểm tra mạng rồi thử lại.':stage==='frame'?'Chưa đọc được chữ, hãy thử khoanh lại.':'Chưa đọc được chữ, hãy thử chụp lại.')}
@@ -815,7 +815,8 @@ const readTitle=reader('o',{box:$('title'),read:v=>DocChu.read(v),region:(v,m)=>
   show(list,mark,open){
     if(!list.length)return mark?'Chưa đọc được chữ trong khung. Hãy khoanh sát tên hơn, hoặc chụp gần hơn.':'Không thấy chữ rõ trong ảnh. Hãy khoanh vùng cần lấy, hoặc chụp gần hơn.';
     const named=list.find(l=>/^tên việc\s*[:.]\s*\S/i.test(l.text));if(named)named.text=named.text.replace(/^tên việc\s*[:.]\s*/i,'');
-    (named?[named]:list.length<3?list:[list.reduce((a,b)=>b.h>a.h?b:a)]).forEach(l=>{if(!inTitle(l.text))flipTitle(l.text)});
+    const files=list[0].file&&list.length>1;(named?[named]:files?[list[0]]:list.length<3?list:[list.reduce((a,b)=>b.h>a.h?b:a)]).forEach(l=>{if(!inTitle(l.text))flipTitle(l.text)});
+    if(files)return`Có ${list.length} file đang chọn trong ảnh, đã lấy tên đầu tiên. Bấm vào dòng để thêm hoặc bỏ. `+CHECK;
     return list.length>1?'Bấm vào dòng để thêm hoặc bỏ. '+CHECK:mark&&!open?'Đã lấy tên ở dòng đang tô sáng. '+CHECK:CHECK}});
 // Ghi chú: lấy cả đoạn, mỗi câu một dòng. Ảnh nhiều chữ thì để người dùng khoanh vùng hoặc chọn câu, không đổ hết vào ô.
 const noteLines=()=>$('note').value.split('\n'),inNote=t=>noteLines().some(l=>l.trim()===t);
@@ -824,7 +825,9 @@ const growNote=()=>{const n=$('note');n.style.height='';if(n.scrollHeight>n.clie
 let hand=false; // chữ cuối là gõ tay; chữ lấy từ ảnh thì Telex không đụng tới
 $('note').addEventListener('input',()=>{hand=true;growNote()});
 const NAUTO=8,readNote=reader('n',{box:$('note'),read:v=>DocChu.text(v),region:(v,m)=>DocChu.text(v,m),has:inNote,flip:flipNote,hint:'Kéo ngón tay trên ảnh để vẽ khung quanh phần chữ cần lấy.',
-  show(list,mark){
+  show(list,mark,open,screen){
+    if(list[0]?.file){list.forEach(l=>{if(!inNote(l.text))flipNote(l.text)});return`Đã lấy ${list.length} tên file. `+(list.length>1?'Bấm vào tên để bỏ hoặc thêm lại. ':'')+'Hãy kiểm tra lại số size và chữ trước khi lưu.'}
+    if(screen)return{open:1,text:'Ảnh chụp màn hình máy tính nhưng chưa thấy dòng file nào được chọn. Kéo trên ảnh để khoanh các dòng cần lấy'+(list.length?', hoặc bấm từng câu dưới ảnh để thêm.':'.')};
     if(!list.length)return{open:1,text:mark?'Chưa đọc được chữ trong khung. Hãy khoanh lại, hoặc chụp gần và thẳng hơn.':'Không thấy chữ rõ trong ảnh. Hãy kéo trên ảnh để khoanh phần chữ cần lấy, hoặc chụp gần hơn.'};
     const n=list.reduce((a,l)=>a+l.text.length,0),clear=list.reduce((a,l)=>a+l.c*l.text.length,0)/n;
     if(!mark&&clear<82)return{open:1,text:'Chữ trong ảnh chưa rõ, có thể đọc sai. Kéo trên ảnh để khoanh sát phần cần lấy, hoặc bấm từng câu dưới ảnh để thêm.'};

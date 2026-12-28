@@ -10,13 +10,13 @@ const load=()=>worker||=(async()=>{
 })().catch(e=>{worker=null;throw e});
 
 // Tìm các dải ngang được tô sáng (dòng đang chọn). g: ảnh xám w*h. Trả về dải {x0,x1,y,k,h}: tâm dải tại x là y+k*x.
-function findBands(g,w,h){
+function findBands(g,w,h,tall=.055){ // tall: dải cao nhất được xét, theo chiều cao ảnh
   const S=40,sw=w/S,med=[],hist=new Uint16Array(256);
   for(let s=0;s<S;s++){const a=Math.floor(s*sw),b=Math.floor((s+1)*sw),n=b-a,m=new Float32Array(h);
     for(let y=0;y<h;y++){hist.fill(0);const o=y*w;for(let x=a;x<b;x++)hist[g[o+x]]++;let c=0,v=0;while((c+=hist[v])<=n/2)v++;m[y]=v}
     // làm mượt dọc 3 điểm để bớt vân màn hình
     const q=new Float32Array(h);for(let y=1;y<h-1;y++)q[y]=(m[y-1]+m[y]+m[y+1])/3;q[0]=m[0];q[h-1]=m[h-1];med.push(q)}
-  const lo=Math.max(8,Math.round(h*.006)),hi=Math.round(h*.055),segs=[];
+  const lo=Math.max(8,Math.round(h*.006)),hi=Math.round(h*tall),segs=[];
   for(let s=0;s<S;s++){const m=med[s],d=new Float32Array(h);
     for(let y=4;y<h-4;y++)d[y]=(m[y+1]+m[y+2]+m[y+3]-m[y-1]-m[y-2]-m[y-3])/3;
     const pk=[];for(let y=5;y<h-5;y++){const a=Math.abs(d[y]);if(a>7&&a>=Math.abs(d[y-1])&&a>Math.abs(d[y+1])&&a>=Math.abs(d[y-2])&&a>Math.abs(d[y+2]))pk.push(y)}
@@ -56,10 +56,10 @@ function strip(img,b,t){
   // chỉ đếm phần giữa dải, để dòng bên cạnh và mép màn hình không làm lệch màu nền
   const W=c1.width,ya=t*.22*W,yb=t*.78*W;let m=0;
   for(let i=0;i<n;i++){v[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;if(i>=ya&&i<yb){h[v[i]]++;m++}}
-  const at=q=>{let c=0,k=0;while((c+=h[k])<m*q&&k<255)k++;return k},lo=at(.01),hi=at(.99),md=at(.5),inv=at(.96)-md>md-at(.04),sp=Math.max(12,inv?hi-md:md-lo);
+  const at=q=>{let c=0,k=0;while((c+=h[k])<m*q&&k<255)k++;return k},lo=at(.01),hi=at(.99),md=at(.5),inv=b.inv??at(.96)-md>md-at(.04),sp=Math.max(12,inv?hi-md:md-lo);
   for(let i=0;i<n;i++){const g=Math.max(0,Math.min(255,250-(inv?v[i]-md:md-v[i])*250/sp));p[i*4]=p[i*4+1]=p[i*4+2]=g}
   x1.putImageData(d,0,0);const bg=250;
-  const[c,x]=canvas(c1.width+24,t+24);x.fillStyle=`rgb(${bg},${bg},${bg})`;x.fillRect(0,0,c.width,c.height);x.drawImage(c1,12,12);return c;
+  const[c,x]=canvas(c1.width+24,t+24);x.fillStyle=`rgb(${bg},${bg},${bg})`;x.fillRect(0,0,c.width,c.height);x.drawImage(c1,12,12);c.inv=inv;return c;
 }
 const DATE=/^\W?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/,letters=t=>(t.match(/[\p{L}\p{N}]/gu)||[]).length;
 const UI=/^\W*(name|date( modified)?|modified|type|size|organi[sz]e|open|new|select( all| none)?|invert selection|file folder|folder|copy to|move to|delete|rename|properties|history|edit|easy access|new item|new folder|search.*|tên|ngày sửa đổi|loại|kích thước)\W*$/i;
@@ -71,7 +71,7 @@ function clean(words,H){
     const d=c.findIndex(w=>DATE.test(w.text));const cut=d>0||(d===0&&c.length>1);if(d>=0&&(d>0||cols.length>1||/^\d{1,2}:\d\d/.test(c[1]?.text||'')))c=c.slice(0,d);
     while(c.length>1&&(!letters(c[0].text)||(c[0].text.length<=3&&c[0].confidence<70)))c=c.slice(1);
     while(c.length>1&&!letters(c.at(-1).text))c=c.slice(0,-1);
-    const text=c.map(w=>w.text).join(' ').replace(/^[^\p{L}\p{N}(\[]+|[\s|_~.,;:'"-]+$/gu,'').replace(/\s+/g,' ').trim();
+    const raw=c.map(w=>w.text).join(' '),text=(EXT.test(raw)?c.map((w,i)=>(i?w.und?'_':' ':'')+w.text).join(''):raw).replace(/^[^\p{L}\p{N}(\[]+|[\s|_~.,;:'"-]+$/gu,'').replace(/\s+/g,' ').trim();
     if(letters(text)<2||UI.test(text)||/^(\d{1,2}:\d\d|file fol)/i.test(text))continue;
     const n=c.reduce((a,w)=>a+w.text.length,0);out.push({text,words:c,c:c.reduce((a,w)=>a+w.confidence*w.text.length,0)/n,h:H,cut});
   }
@@ -87,6 +87,14 @@ async function row(img,b){
     all.push({pic,t,words:(await ocr(pic,'7')).flatMap(l=>l.words).map(w=>({text:w.text,confidence:w.confidence,bbox:w.bbox,a:(w.bbox.x0-12)/W,b:(w.bbox.x1-12)/W}))});
   }
   // biểu tượng ở đầu dòng hay bị đọc thành một hai chữ cái, mỗi lần một khác: bỏ
+  // dấu gạch dưới hay bị đọc thành khoảng trắng: nhìn lại khe giữa hai từ xem có nét ngang ở chân chữ không
+  for(const r of all){const W=r.pic.width,H=r.pic.height,px=r.pic.getContext('2d').getImageData(0,0,W,H).data,dark=(x,y,v)=>px[(y*W+x)*4]<v;
+    const ys=[];for(let y=Math.round(H*.62);y<H-13;y++){let c=0;for(let x=12;x<W-12;x++)if(dark(x,y,190))c++;if(c<W*.45)ys.push(y)} // bỏ đường kẻ chạy suốt dòng
+    for(let i=1;i<r.words.length;i++){const p=r.words[i-1],q=r.words[i];if(q.bbox.x0-p.bbox.x1>r.t*.6||/_$/.test(p.text)||/^_/.test(q.text))continue;
+      const a=Math.max(0,Math.round(p.bbox.x1-r.t*.35)),z=Math.min(W,q.bbox.x0+3);let best=0,at=0;
+      for(const y of ys){let n=0;for(let x=a;x<z;x++){if(dark(x,y,210)){if(++n>best){best=n;at=x}}else n=0}}
+      if(best<r.t*.27)continue;let up=0,n=0;for(let x=at-best+3;x<at-2;x++)for(let y=Math.round(H*.32);y<H*.55;y++){n++;if(dark(x,y,150))up++}
+      if(up/n<.15)q.und=1}}
   const near=(p,q)=>Math.abs(p.a-q.a)<.012&&Math.abs(p.b-q.b)<.012;
   const firm=w=>all.every(r=>r.words.some(q=>near(q,w)&&q.text===w.text));
   const keep=all.map(r=>{let i=0;while(i<r.words.length-1&&r.words[i].text.length<=3&&!firm(r.words[i]))i++;return r.words.slice(i)});
@@ -103,11 +111,62 @@ async function row(img,b){
   if(!got.length)return null;
   // cả dòng: chọn bản có nhiều lần đọc trùng nhau, trong đó lấy bản tách từ rõ nhất
   const key=r=>r.text.replace(/[^\p{L}\p{N}]/gu,''),n=r=>got.filter(q=>key(q)===key(r)).length,gaps=r=>r.text.split(' ').length;
-  return got.sort((a,b)=>n(b)-n(a)||(key(a)===key(b)?gaps(b)-gaps(a):0)||b.c-a.c)[0];
+  const top=got.sort((a,b)=>n(b)-n(a)||(key(a)===key(b)?gaps(b)-gaps(a):0)||b.c-a.c)[0];top.same=n(top);return top; // same: số lần đọc ra giống nhau
 }
 async function page(img,psm){
   const z=Math.min(psm==='3'?1:3,1800/Math.max(img.width,img.height)),[c,x]=canvas(img.width*z,img.height*z);x.drawImage(img,0,0,c.width,c.height);
   return(await ocr(c,psm)).flatMap(l=>clean(l.words.filter(w=>w.confidence>20),l.bbox.y1-l.bbox.y0)).filter(l=>l.c>=60&&letters(l.text)>=l.text.length*.5).slice(0,12);
+}
+// Nhiều dòng được chọn liền nhau tạo thành một khối sáng: chia khối thành từng dòng cao bằng nhau.
+function rowsOf(g,w,h,b){
+  const x0=Math.round(b.x0),x1=Math.round(b.x1),H=Math.round(b.h);let top=null;
+  for(let s=-4;s<=4;s++){ // chỉnh thêm độ nghiêng cho khớp với dòng chữ
+    const k=b.k+s*.004,xm=(x0+x1)/2,y0=b.y+b.k*xm-k*xm-H/2,e=new Float32Array(H);
+    for(let i=0;i<H;i++){let n=0,t=0;for(let x=x0+2;x<x1;x+=1){const y=Math.round(y0+k*x+i);if(y<0||y>=h)continue;t+=Math.abs(g[y*w+x]-g[y*w+x-2]);n++}e[i]=n?t/n:0}
+    const at=(a,z)=>{a=Math.max(0,Math.round(a));z=Math.min(H,Math.max(a+1,Math.round(z)));let t=0;for(let i=a;i<z;i++)t+=e[i];return t/(z-a)};
+    for(let N=2;N<=Math.min(30,Math.floor(H/11));N++){const q=H/N;let c=0,m=0;for(let i=0;i<N;i++)c+=at((i+.3)*q,(i+.7)*q)/N;for(let i=1;i<N;i++)m+=at((i-.1)*q,(i+.1)*q)/(N-1);
+      const v=(c-m)/(c+m+1);if(!top||v>top.v)top={v,N,k,y0}}}
+  if(!top||top.v<.12)return[b];const q=H/top.N;
+  return Array.from({length:top.N},(_,i)=>({...b,k:top.k,y:top.y0+(i+.5)*q,h:q}));
+}
+// Vùng người dùng khoanh không có dòng tô sáng: tìm độ nghiêng làm các dòng chữ tách rõ nhất rồi cắt theo từng dòng.
+function framed(g,w,h,m){
+  const x0=Math.round(m.x0*w),x1=Math.round(m.x1*w),y0=Math.round(m.y0*h),H=Math.round((m.y1-m.y0)*h),xm=(x0+x1)/2;if(H<12||x1-x0<60)return null;let top=null;
+  for(let k=-.07;k<=.0701;k+=.005){const e=new Float32Array(H);
+    for(let i=0;i<H;i++){let n=0,t=0;for(let x=x0+2;x<x1;x++){const y=Math.round(y0+i+k*(x-xm));if(y<0||y>=h)continue;t+=Math.abs(g[y*w+x]-g[y*w+x-2]);n++}e[i]=n?t/n:0}
+    const a=e.reduce((p,q)=>p+q,0)/H,v=e.reduce((p,q)=>p+(q-a)**2,0);if(!top||v>top.v)top={v,k,e}}
+  const o=[...top.e].sort((a,b)=>a-b),cut=o[Math.floor(H*.1)]*.6+o[Math.floor(H*.92)]*.4,runs=[];
+  top.e.forEach((v,i)=>{if(v<cut)return;const q=runs.at(-1);if(q&&i-q[1]<=1)q[1]=i;else runs.push([i,i])});
+  const ok=runs.filter(q=>q[1]-q[0]>=5);if(!ok.length||ok.length>25)return null;
+  const hs=ok.map(q=>q[1]-q[0]+1).sort((a,b)=>a-b),t=hs[hs.length>>1]*1.5,rows=ok.map(q=>({x0,x1,k:top.k,y:y0+(q[0]+q[1])/2-top.k*xm,h:t}));rows.loose=1;
+  return[{x0,x1,k:top.k,y:y0+H/2-top.k*xm,h:H},rows];
+}
+const EXT=/[.\s#](3dm|stl|obj|stp|step|igs|iges|dwg|dxf|zpr|ztl|zip|rar|7z|pdf|jpe?g|png|ai|psd|xlsx?|docx?|3mf|gcode|cli|slc)$/i;
+// Các dòng đang được chọn trong danh sách file. Chỉ nhận khi có đuôi file hoặc cột ngày giờ, để không nhầm với thanh công cụ hay khung chat.
+async function picked(img,m,multi){
+  const{g,w,h}=gray(img,W0),big=Math.max(h,1400)*.055,mid=b=>b.y+b.k*(b.x0+b.x1)/2,ok=b=>b.n>=11&&b.ink>.04&&b.ink<.6&&(!m||(b.x1>m.x0*w&&b.x0<m.x1*w&&mid(b)+b.h/2>m.y0*h&&mid(b)-b.h/2<m.y1*h));
+  const seen=[];
+  const best=a=>a.filter(ok).sort((a,b)=>b.score-a.score);
+  // xét khối nhiều dòng trước, rồi mới đến một dòng đơn
+  for(const[b,all]of[...best(findBands(g,w,h,Math.max(.4,Math.min(.8,350/h)))).slice(0,6).map(b=>[b,rowsOf(g,w,h,b)]).filter(q=>q[1].length>1&&q[1][0].h>=h*.009),...multi?[]:best(findBands(g,w,h,big/h)).slice(0,3).map(b=>[b,[b]]),...m||(h<w*.5&&!multi)?[framed(g,w,h,m||{x0:0,y0:0,x1:1,y1:1})].filter(Boolean):[]]){
+    const one=all.length<2&&!all.loose;if(!one&&seen.some(q=>Math.abs(mid(q)-mid(b))<Math.min(q.h,b.h)*.3&&Math.abs(q.h-b.h)<b.h*.3))continue;if(!one)seen.push(b);
+    const cut=rows=>m?rows.filter(r=>{const y=mid(r);return y>m.y0*h-r.h*.2&&y<m.y1*h+r.h*.2}).map(r=>({...r,x0:Math.max(r.x0,m.x0*w),x1:Math.min(r.x1,m.x1*w)})):rows;
+    {
+      const rows=cut(all),many=!one;if(!rows.length||rows[0].h>big)continue;
+      // các dòng cùng khối có cùng màu chữ và màu nền: theo số đông
+      const inv=rows.filter(r=>strip(img,r,48).inv).length*2>=rows.length,got=[];
+      for(const r of rows){let t=null;
+        for(const d of many?[0]:[0,.13,-.13]){const n=await row(img,many?{...r,inv}:{...r,y:r.y+d*r.h});if(n&&(!t||n.c>t.c))t=n;if(!n||t.c>=88)break}
+        if(t&&(t.c>=(many?50:62)||many&&(t.same>1||EXT.test(t.text)))&&letters(t.text)>=3)got.push(t);else if(!got.length&&!all.loose)break}
+      if(!got.length||(!all.loose&&got.length<rows.length*.6)||got.filter(t=>t.cut||EXT.test(t.text)).length<got.length*.5)continue;
+      got.forEach(t=>{const q=/^\S{1,2}\s+(.{4,})$/.exec(t.text)?.[1];if(q&&got.some(o=>o!==t&&o.text.slice(0,4)===q.slice(0,4)))t.text=q}); // biểu tượng file đọc nhầm thành chữ
+      got.forEach(t=>t.text=t.text.replace(/ ?_ ?/g,'_').replace(/#\s?(3dm|stl|obj|stp|igs)$/i,'#.$1'));
+      // các tên file cùng một kiểu thì dấu nối giống nhau: dòng nào nhìn ra dấu gạch dưới thì dùng cho cả nhóm
+      const kind=t=>t.text.replace(/\d/g,'0').replace(/[ _.]/g,' ');got.forEach(t=>{const same=got.filter(o=>kind(o)===kind(t));t.fix=[...t.text].map((ch,i)=>/[ .]/.test(ch)&&same.some(o=>o.text[i]==='_')?'_':ch).join('')});got.forEach(t=>{t.text=t.fix;if(EXT.test(t.text)&&/^[^ ]*_[^ ]*\) \d+[A-Z]?#[^ ]*$/.test(t.text))t.text=t.text.replace(' ','_')});
+      got.forEach(t=>t.file=1);return{mark:m||frame(img,b),lines:got,sure:1,pic:got.length===1?got[0].pic:null};
+    }
+  }
+  return null;
 }
 // {mark: khung trong ảnh theo tỉ lệ 0..1, lines, pic}
 const frame=(img,b)=>{const h=img.height*W0/img.width,ys=[b.y+b.k*b.x0,b.y+b.k*b.x1];return{x0:b.x0/W0,x1:b.x1/W0,y0:(Math.min(...ys)-b.h/2)/h,y1:(Math.max(...ys)+b.h/2)/h}};
@@ -153,11 +212,12 @@ async function prose(img,m){
   let best=[];for(const f of[()=>even(img,m),()=>even(img,m,1300),raw]){const a=await run(f());if(sum(a)>sum(best))best=a;if(avg(best)>=88)break}
   return best;
 }
-window.DocChu={
-  text:serial(async(img,m)=>{await load();return{mark:m||null,lines:(await prose(img,m)).slice(0,40)}}),
+window.DocChu={picked:serial(picked),
+  text:serial(async(img,m)=>{await load();const f=await picked(img,m);if(f)return f;
+    const lines=await prose(img,m),screen=!m&&lines.some(l=>UI.test(l.text));return{screen,mark:m||null,lines:lines.filter(l=>!UI.test(l.text)).slice(0,40)}}),
   load,find:findBands,onprogress(f){progress=f},
   read:serial(async img=>{
-    await load();const{g,w,h}=gray(img,W0);
+    await load();const many=await picked(img,null,true);if(many)return many;const{g,w,h}=gray(img,W0);
     let bs=findBands(g,w,h).filter(b=>b.n>=11&&b.ink>.04&&b.ink<.55).sort((a,b)=>b.score-a.score).slice(0,3);
     // vài cách ôm khác nhau quanh cùng một dòng: đọc thử từng cách, lấy cách rõ nhất
     if(bs[0])bs=[bs[0],...[.13,-.13].map(d=>({...bs[0],y:bs[0].y+d*bs[0].h})),...bs.slice(1)];

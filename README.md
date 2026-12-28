@@ -23,4 +23,4 @@ Mã có từ 2 phân loại: `who/<phân loại>` ghi ai làm loại nào (`owne
 
 Ghi chú: mỗi lần lưu là một mục mới trong `log` (trường `n`), không đè ghi chú cũ. Ghi chú đã xác nhận có `ok: {t, by}` và hiện tick xanh. Danh sách hiện tối đa 3 ghi chú, chưa ok đứng trước.
 
-Lấy chữ từ ảnh: hàm `reader` trong `index.html` dùng chung cho Tên việc (`DocChu.read`, tìm dòng tô sáng) và Ghi chú (`DocChu.text`, đọc cả đoạn). Ảnh được đọc ngay trên máy, không gửi và không lưu.
+Lấy chữ từ ảnh: hàm `reader` trong `index.html` dùng chung cho Tên việc (`DocChu.read`, tìm dòng tô sáng) và Ghi chú (`DocChu.text`, đọc cả đoạn). Cả hai thử `picked` trước: nếu trong ảnh có một hay nhiều dòng file đang chọn (có đuôi file hoặc cột ngày) thì chỉ lấy tên từng file. Ảnh được đọc ngay trên máy, không gửi và không lưu.
