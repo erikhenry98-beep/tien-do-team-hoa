@@ -79,6 +79,14 @@ function clean(words,H){
 }
 const linesOf=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(q=>q.lines));
 async function ocr(c,psm){const w=await load();await w.setParameters({tessedit_pageseg_mode:psm});return linesOf((await w.recognize(c,psm==='3'?{rotateAuto:true}:{},{blocks:true})).data)}
+// "28/12/2026 11:51 SA" trong một dòng chữ; ngày hoặc giờ vô lý thì bỏ, thà thiếu còn hơn sai.
+// Dấu hai chấm nhỏ nên hay mất ("108CH") hoặc thành ký tự khác ("1/08CH"). Bốn số liền ("1116") có thể là 11:16 hay 1:16 nên không nhận.
+function whenOf(t){
+  const m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(.*)/.exec(t);if(!m)return'';
+  const[,d,mo,y,rest]=m;if(+d<1||+mo<1||+d>31||+mo>31||(+d>12&&+mo>12)||y<2000||y>2099)return'';
+  const q=/^[^\d]{0,3}(?:(\d{1,2})\s?[:.;\/]\s?|(\d)(?=\d\d(?!\d)))(\d{2})(?!\d)[\s.,:]*(SA\b|CH\b|AM\b|PM\b|C[\p{L}|!1]?(?![\p{L}\d]))?/iu.exec(rest),h=q&&(q[1]||q[2]);
+  return`${d}/${mo}/${y}`+(q&&+h<24&&+q[3]<60?` ${h}:${q[3]}${q[4]?' '+(/^(SA|AM|PM)/i.test(q[4])?q[4].toUpperCase():'CH'):''}`:'');
+}
 // Đọc một dòng ở ba cỡ chữ rồi so các lần đọc với nhau, vì vân màn hình làm mỗi cỡ sai một kiểu.
 async function row(img,b){
   const all=[];
@@ -107,7 +115,10 @@ async function row(img,b){
   const vote=w=>{const v={};
     for(const r of all)for(const q of r.words)if(near(q,w)){const z=v[q.text]||={n:0,c:0};z.n++;z.c+=q.confidence}
     return Object.entries(v).sort((a,b)=>b[1].n-a[1].n||b[1].c-a[1].c)[0][0]};
-  const got=all.map(r=>({pic:r.pic,...clean(r.words.map(w=>({...w,text:vote(w)})),r.t*.72)[0]})).filter(r=>r.text);
+  // ngày giờ ở cột bên cạnh: lấy bản được đọc ra nhiều lần nhất, ưu tiên bản có cả giờ
+  const days=all.map(r=>whenOf(r.words.map(vote).join(' '))).concat(all.map(r=>whenOf(r.words.map(w=>w.text).join(' ')))).filter(Boolean),many=d=>days.filter(q=>q===d).length;
+  const when=days.sort((a,b)=>(b.includes(':')-a.includes(':'))||many(b)-many(a)||b.length-a.length)[0]||'';
+  const got=all.map(r=>({when,pic:r.pic,...clean(r.words.map(w=>({...w,text:vote(w)})),r.t*.72)[0]})).filter(r=>r.text);
   if(!got.length)return null;
   // cả dòng: chọn bản có nhiều lần đọc trùng nhau, trong đó lấy bản tách từ rõ nhất
   const key=r=>r.text.replace(/[^\p{L}\p{N}]/gu,''),n=r=>got.filter(q=>key(q)===key(r)).length,gaps=r=>r.text.split(' ').length;
@@ -150,7 +161,7 @@ async function picked(img,m,multi){
   // xét khối nhiều dòng trước, rồi mới đến một dòng đơn
   for(const[b,all]of[...best(findBands(g,w,h,Math.max(.4,Math.min(.8,350/h)))).slice(0,6).map(b=>[b,rowsOf(g,w,h,b)]).filter(q=>q[1].length>1&&q[1][0].h>=h*.009),...multi?[]:best(findBands(g,w,h,big/h)).slice(0,3).map(b=>[b,[b]]),...m||(h<w*.5&&!multi)?[framed(g,w,h,m||{x0:0,y0:0,x1:1,y1:1})].filter(Boolean):[]]){
     const one=all.length<2&&!all.loose;if(!one&&seen.some(q=>Math.abs(mid(q)-mid(b))<Math.min(q.h,b.h)*.3&&Math.abs(q.h-b.h)<b.h*.3))continue;if(!one)seen.push(b);
-    const cut=rows=>m?rows.filter(r=>{const y=mid(r);return y>m.y0*h-r.h*.2&&y<m.y1*h+r.h*.2}).map(r=>({...r,x0:Math.max(r.x0,m.x0*w),x1:Math.min(r.x1,m.x1*w)})):rows;
+    const cut=rows=>m?rows.filter(r=>{const y=mid(r);return y>m.y0*h-r.h*.2&&y<m.y1*h+r.h*.2}).map(r=>({...r,x0:Math.max(r.x0,m.x0*w)})):rows;
     {
       const rows=cut(all),many=!one;if(!rows.length||rows[0].h>big)continue;
       // các dòng cùng khối có cùng màu chữ và màu nền: theo số đông
@@ -213,7 +224,7 @@ async function prose(img,m){
   return best;
 }
 window.DocChu={picked:serial(picked),
-  text:serial(async(img,m)=>{await load();const f=await picked(img,m);if(f)return f;
+  text:serial(async(img,m)=>{await load();const f=await picked(img,m);if(f){f.lines.forEach(l=>{if(l.when)l.text+=' - '+l.when});return f}
     const lines=await prose(img,m),screen=!m&&lines.some(l=>UI.test(l.text));return{screen,mark:m||null,lines:lines.filter(l=>!UI.test(l.text)).slice(0,40)}}),
   load,find:findBands,onprogress(f){progress=f},
   read:serial(async img=>{

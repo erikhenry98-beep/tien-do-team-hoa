@@ -247,7 +247,7 @@ body:has(#info[open])>:is(header,main,#tuyet){filter:blur(16px) saturate(160%)}
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="doc-chu.js?v=20261228b"></script>
+<script src="doc-chu.js?v=20261228c"></script>
 <script src="go-dau.js?v=1"></script>
 <script src="bao.js?v=3"></script>
 <script>
@@ -820,13 +820,13 @@ const readTitle=reader('o',{box:$('title'),read:v=>DocChu.read(v),region:(v,m)=>
     return list.length>1?'Bấm vào dòng để thêm hoặc bỏ. '+CHECK:mark&&!open?'Đã lấy tên ở dòng đang tô sáng. '+CHECK:CHECK}});
 // Ghi chú: lấy cả đoạn, mỗi câu một dòng. Ảnh nhiều chữ thì để người dùng khoanh vùng hoặc chọn câu, không đổ hết vào ô.
 const noteLines=()=>$('note').value.split('\n'),inNote=t=>noteLines().some(l=>l.trim()===t);
-const flipNote=t=>{const a=noteLines(),i=a.findIndex(l=>l.trim()===t);if(i>=0)a.splice(i,1);else{while(a.length&&!a.at(-1).trim())a.pop();a.push(t)}$('note').value=a.join('\n').slice(0,1000);hand=false;growNote()};
+const flipNote=t=>{const a=noteLines(),i=a.findIndex(l=>l.trim()===t);if(i>=0)a.splice(i,1);else{while(a.length&&!a.at(-1).trim())a.pop();a.push(t)}$('note').value=a.join('\n').slice(0,3000);hand=false;growNote()};
 const growNote=()=>{const n=$('note');n.style.height='';if(n.scrollHeight>n.clientHeight)n.style.height=Math.min(320,n.scrollHeight+4)+'px'};
 let hand=false; // chữ cuối là gõ tay; chữ lấy từ ảnh thì Telex không đụng tới
 $('note').addEventListener('input',()=>{hand=true;growNote()});
 const NAUTO=8,readNote=reader('n',{box:$('note'),read:v=>DocChu.text(v),region:(v,m)=>DocChu.text(v,m),has:inNote,flip:flipNote,hint:'Kéo ngón tay trên ảnh để vẽ khung quanh phần chữ cần lấy.',
   show(list,mark,open,screen){
-    if(list[0]?.file){list.forEach(l=>{if(!inNote(l.text))flipNote(l.text)});return`Đã lấy ${list.length} tên file. `+(list.length>1?'Bấm vào tên để bỏ hoặc thêm lại. ':'')+'Hãy kiểm tra lại số size và chữ trước khi lưu.'}
+    if(list[0]?.file){list.forEach(l=>{if(!inNote(l.text))flipNote(l.text)});const ap=list.some(l=>/[A-Z]$/.test(l.when)),no=list.filter(l=>!(ap?/[A-Z]$/:/:/).test(l.when)).length;return`Đã lấy ${list.length} tên file${list.some(l=>l.when)?' kèm ngày giờ':''}. `+(no?`Có ${no} file chưa đọc đủ ngày giờ, bạn điền thêm giúp. `:'')+(list.length>1?'Bấm vào tên để bỏ hoặc thêm lại. ':'')+'Hãy kiểm tra lại số size và ngày giờ trước khi lưu.'}
     if(screen)return{open:1,text:'Ảnh chụp màn hình máy tính nhưng chưa thấy dòng file nào được chọn. Kéo trên ảnh để khoanh các dòng cần lấy'+(list.length?', hoặc bấm từng câu dưới ảnh để thêm.':'.')};
     if(!list.length)return{open:1,text:mark?'Chưa đọc được chữ trong khung. Hãy khoanh lại, hoặc chụp gần và thẳng hơn.':'Không thấy chữ rõ trong ảnh. Hãy kéo trên ảnh để khoanh phần chữ cần lấy, hoặc chụp gần hơn.'};
     const n=list.reduce((a,l)=>a+l.text.length,0),clear=list.reduce((a,l)=>a+l.c*l.text.length,0)/n;
@@ -853,7 +853,7 @@ $('note').addEventListener('input',e=>{if(!e.isComposing&&/^insert/.test(e.input
 $('note').addEventListener('compositionend',()=>setTimeout(noteType));
 $('note').addEventListener('blur',noteEnd);
 $('f').onsubmit=async e=>{
-  e.preventDefault();typed();noteEnd();const v=val(),note=$('note').value.trim().slice(0,1000);if(!v.title){$('title').focus();return}
+  e.preventDefault();typed();noteEnd();const v=val(),note=$('note').value.trim().slice(0,3000);if(!v.title){$('title').focus();return}
   if(v.status==='blocked'&&!note&&base?.status!=='blocked'){$('warn').hidden=false;$('warn').textContent='Hãy ghi rõ đang vướng gì để mọi người biết mà hỗ trợ.';$('note').focus();return}
   if(busy)return;
   const now=Date.now(),id=edit,off=Object.fromEntries([...flips].filter(i=>base?.log[i]).map(i=>[i,{...base.log[i],h:null,ok:okd(base.log[i])?null:{t:now,by:$('me').value}}])),old=same(v),mine=pics,ph={},pm={};let added=0,ch=false;
