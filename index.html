@@ -104,7 +104,7 @@ main{padding-bottom:64px}
 #clock{border:1px solid var(--line);border-radius:6px;padding:3px 9px;display:grid;justify-items:end;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}#clock b{font-size:17.6px}#clock span{font-size:13.2px;color:var(--soft)}
 .pn{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.rn{flex:0 1 auto;max-width:80%;min-height:0;padding:5px 10px;text-align:left;line-height:1.35;margin-bottom:4px}.rn b{display:block}.rn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
 #lots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#lots button{padding:6px 4px;line-height:1.25;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}#lots b,#lots span{display:block}#lots span{font-size:14.3px}#lots [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#lot{border:1px solid var(--ink);border-radius:0 0 8px 8px;padding:10px;display:grid;gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#prs:empty,#fsum:empty,#fall:empty{display:none}#fall{margin-top:8px}
+#lot{border:1px solid var(--ink);border-radius:0 0 8px 8px;padding:10px;display:grid;gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#abc{border:1px solid var(--line);border-radius:8px}#abc[hidden]{display:none}#abc summary{padding:11px 10px;cursor:pointer;line-height:1.4}#abcs{max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;display:grid;gap:6px}#abcs div{display:grid;grid-template-columns:minmax(58px,auto) repeat(4,minmax(0,1fr));gap:6px;align-items:center}#abcs button{padding:0;min-height:44px}#abcs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#prs:empty,#fsum:empty,#fall:empty{display:none}#fall{margin-top:8px}
 .row .lots{grid-column:2/-1;grid-row:2;border:0;border-radius:3px;padding:2px 0 6px;min-height:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;line-height:1.4}.lots span span{display:block}.ok{color:var(--ok)}#lotst{display:grid;grid-template-columns:2fr 3fr;gap:8px}#lotst button{padding:0 6px;white-space:nowrap}#lotst [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#lotst [data-s="1"][aria-pressed=true]{border-color:var(--ok);background:var(--ok);color:var(--okink)}
 .tb{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tb th,.tb td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.tb th:first-child{text-align:left}.tb thead th{color:var(--soft);font-size:13.5px;vertical-align:bottom}.tb tbody th,.tb .sum td,.tb .ok{font-weight:600}#ftot{margin:10px 0 22px;max-width:560px}
 #prs [aria-pressed=true]:before{content:"✓ ";font-weight:700;color:light-dark(#4ade80,#15803d)}
@@ -214,7 +214,8 @@ body:has(#info[open])>:is(header,main,#tuyet){filter:blur(16px) saturate(160%)}
     <div id="lot"><div class="pair"><div class="lb"><span id="szl">Số size</span><button type="button" id="size" aria-labelledby="szl size" aria-expanded="false" aria-controls="sizebox"></button></div><label>Tổng file cần làm<select id="total"></select></label></div>
       <div class="pick" id="sizesel" hidden></div>
       <div id="sizebox" hidden><div id="sizes" role="group" aria-label="Chọn nhiều size, cuộn để xem thêm"></div>
-        <label for="sizex">Size khác, tự nhập</label><div class="addsz"><input id="sizex" maxlength="80" autocomplete="off" placeholder="Ví dụ: 510#, 520#"><button type="button" id="sizeadd">Thêm</button></div></div>
+        <label for="sizex">Size khác, tự nhập</label><div class="addsz"><input id="sizex" maxlength="80" autocomplete="off" placeholder="Ví dụ: 510#, 520#A"><button type="button" id="sizeadd">Thêm</button></div></div>
+      <details id="abc" hidden><summary></summary><div id="abcs"></div></details>
       <span class="sm" id="prl"></span><div id="lotst" role="group" aria-labelledby="prl" hidden><button type="button" data-s="">Đang làm</button><button type="button" data-s="1">✓ Đã truyền In</button></div><div class="pick" id="prs" role="group" aria-labelledby="prl"></div><b id="fsum" role="status"></b></div>
     <div id="fall"></div></fieldset>
   <fieldset><legend>Người phụ trách (chọn được nhiều người)</legend><div class="pick" id="owner"></div></fieldset>
@@ -274,7 +275,11 @@ const people=t=>t.owner.split(',').map(x=>x.trim()).filter(Boolean);
 const owners=()=>[...new Set([...TEAM,...tasks.flatMap(people)])];
 const tag=t=>[t.kind,t.batch].filter(Boolean),npic=t=>Object.keys(t.pics).length;
 // Mỗi size là một mục riêng trong sizes, nên nhiều máy cùng thêm size vào một mã thì không ghi đè nhau.
-const sizeList=x=>[...new Set(String(x||'').split(/[,;\n]+/).flatMap(p=>/^[\d#\s]+$/.test(p)?p.split(/\s+/):[p]).map(p=>p.trim().slice(0,40)).filter(p=>/[\p{L}\p{N}]/u.test(p)).map(p=>/^\d+#?$/.test(p)?p.replace('#','').padStart(3,'0')+'#':p))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
+const sizeList=x=>[...new Set(String(x||'').split(/[,;\n]+/).flatMap(p=>p.trim().split(/\s+/).every(y=>/^\d*#?[a-z]?$/i.test(y)&&/\d/.test(y))?p.trim().split(/\s+/):[p]).map(p=>p.trim().slice(0,40)).filter(p=>/[\p{L}\p{N}]/u.test(p)).map(p=>{const m=/^(\d+)#?$/.exec(p)||/^(\d+)#\s*([a-z])$/i.exec(p)||/^(\d{3,})\s*([a-d])$/i.exec(p);return m?m[1].padStart(3,'0')+'#'+(m[2]||'').toUpperCase():p}))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
+// Một size có nhiều file thì mỗi file thêm một chữ cái: 100#A, 100#B là 2 file của cùng size 100#.
+const abc=x=>/^(.*#)([A-Z])$/.exec(x),baseOf=x=>abc(x)?.[1]||x,bases=a=>[...new Set(a.map(baseOf))];
+// để đọc: 100#A, 100#B thành "100# (A, B)"
+const grp=a=>bases(a).map(b=>{const c=a.filter(x=>x!==b&&baseOf(x)===b).map(x=>abc(x)[2]);return[a.includes(b)&&b,c.length>1?`${b} (${c.join(', ')})`:c.length&&b+c[0]].filter(Boolean).join(', ')}).join(', ');
 const sizeKey=x=>x.replace(/[^\p{L}\p{N}]/gu,c=>'_'+c.codePointAt(0).toString(16)+'_');
 // phần thêm và bỏ giữa hai danh sách size, dạng để ghi vào cơ sở dữ liệu
 const sizeDiff=(a,b,has={})=>{const A=sizeList(a),B=sizeList(b),add=B.filter(x=>!A.includes(x)),cut=A.filter(x=>!B.includes(x));
@@ -282,7 +287,7 @@ const sizeDiff=(a,b,has={})=>{const A=sizeList(a),B=sizeList(b),add=B.filter(x=>
     // chỉ ghi size chưa có trong has, nhờ vậy việc cũ (một size dạng chữ) cũng chuyển sang dạng mới
     put:Object.fromEntries([...B.filter(x=>!has[sizeKey(x)]).map(x=>[sizeKey(x),x]),...cut.map(x=>[sizeKey(x),null])])}};
 // Một mã file giữ cả ba lô trong lots/<khóa>: {sizes, printed: size đã truyền In, total: tổng số file, on: đã chọn lô nhưng chưa có size}.
-// total là mục tiêu. sizes là phần đang làm hoặc đã truyền In (có trong printed). Còn lại = total trừ số size.
+// total là mục tiêu. sizes là các file đã chọn size, printed là file đã truyền In.
 const LOTS=[['mau','Mẫu'],['uutien','Ưu Tiên'],['toanlo','Toàn Lô'],['khac','Chưa phân lô']],NOLOT={size:[],done:[],total:0,on:false},cnt=l=>Math.max(l.total,l.size.length);
 const obj=x=>x&&typeof x==='object'?x:{},strs=x=>Object.values(obj(x)).filter(v=>typeof v==='string').join(',');
 // Dữ liệu cũ chỉ có một lô (batch, sizes, printed, total): đọc vào đúng lô đó.
@@ -294,10 +299,12 @@ function lotsOf(d,sent){
     if(size.length||total||on)out[k]={size,done,total,on}}
   return out;
 }
-const lotFile=l=>{const all=cnt(l),n=l.done.length,off=l.size.filter(x=>!l.done.includes(x)),doing=off.length;return{all,n,doing,left:all-n-doing,rest:all-n,on:l.done,off}};
-const CNT=['all','n','doing','left','rest'],addUp=a=>Object.fromEntries(CNT.map(k=>[k,a.reduce((x,f)=>x+f[k],0)]));
-// Đếm file: all tổng, n đã truyền In, doing đang làm, left còn lại (chưa làm), rest chưa truyền (doing + left). parts là từng lô.
-const files=t=>{const parts=LOTS.filter(l=>t.lots[l[0]]).map(l=>[l[1],lotFile(t.lots[l[0]])]).filter(x=>x[1].all);if(!parts.length)return null;
+// Size đã chọn mà chưa truyền chỉ tính là đang làm khi mã (trạng thái s) đang làm hoặc đang vướng.
+// Mã chưa làm, hoặc xong mà chưa truyền In, thì các size đó (pick) nằm trong phần còn lại.
+const lotFile=(l,s)=>{const all=cnt(l),n=l.done.length,off=l.size.filter(x=>!l.done.includes(x)),doing=s==='doing'||s==='blocked'?off.length:0;return{all,n,doing,pick:off.length-doing,left:all-n-doing,rest:all-n,on:l.done,off,s}};
+const CNT=['all','n','doing','pick','left','rest'],addUp=a=>Object.fromEntries(CNT.map(k=>[k,a.reduce((x,f)=>x+f[k],0)]));
+// Đếm file: all tổng, n đã truyền In, doing đang làm, left còn lại (chưa làm hoặc chờ truyền), pick phần còn lại đã có size, rest chưa truyền (doing + left). parts là từng lô.
+const files=t=>{const parts=LOTS.filter(l=>t.lots[l[0]]).map(l=>[l[1],lotFile(t.lots[l[0]],t.status)]).filter(x=>x[1].all);if(!parts.length)return null;
   return{parts,...addUp(parts.map(x=>x[1]))}};
 const each=(f,g)=>f?f.parts.map(([l,x])=>[l,g(x)]).filter(x=>x[1]).map(x=>x.join(': ')).join('; '):'';
 // Những gì cần ghi để đi từ o sang v, theo từng lô và từng size, nên nhiều máy cùng sửa không ghi đè nhau.
@@ -307,7 +314,9 @@ function lotDiff(o,v){
     const z=sizeDiff(A.size.join(','),B.size.join(','),obj(r.sizes)),y=sizeDiff(A.done.join(','),B.done.join(','),obj(r.printed)),un=y.cut.filter(x=>B.size.includes(x));
     if(Object.keys(z.put).length)p.sizes=z.put;if(Object.keys(y.put).length)p.printed=y.put;
     // giờ và người đánh dấu truyền In của từng size
-    if(y.add.length||y.cut.length)p.at=Object.fromEntries([...y.add.map(x=>[sizeKey(x),{t:Date.now(),by:me}]),...y.cut.map(x=>[sizeKey(x),null])]);
+    // đổi 100# thành 100#A (hoặc ngược lại) thì giữ giờ truyền cũ
+    const moved=[...y.cut],when_=x=>{const i=moved.findIndex(c=>baseOf(c)===baseOf(x)),a=i>=0&&o.id&&sentAt(o,k,moved.splice(i,1)[0]);return a&&a.t?a:{t:Date.now(),by:me}};
+    if(y.add.length||y.cut.length)p.at=Object.fromEntries([...y.add.map(x=>[sizeKey(x),when_(x)]),...y.cut.map(x=>[sizeKey(x),null])]);
     if((+r.total||0)!==B.total)p.total=B.total||null;if((r.on===true)!==!!B.on)p.on=B.on||null;
     if(r.xong!=null)p.xong=null; // dấu cả lô của bản cũ, không dùng nữa
     if(Object.keys(p).length)put[k]=p;
@@ -316,10 +325,12 @@ function lotDiff(o,v){
     if(w)say.push(name_+': '+w)}
   return{put:Object.keys(put).length?{lots:put,...(o.legacy?{batch:null,size:null,sizes:null,printed:null,total:null}:{})}:null,say:say.join('. '),grew};
 }
-const unionLots=(a,b)=>Object.fromEntries(LOTS.map(([k])=>k).filter(k=>a[k]||b[k]).map(k=>{const x=a[k]||NOLOT,y=b[k]||NOLOT,size=sizeList([...x.size,...y.size].join(',')),total=Math.max(x.total,y.total);
-  return[k,{size,done:sizeList([...x.done,...y.done].join(',')),total,on:!size.length&&!total}]}));
+const unionLots=(a,b)=>Object.fromEntries(LOTS.map(([k])=>k).filter(k=>a[k]||b[k]).map(k=>{const x=a[k]||NOLOT,y=b[k]||NOLOT,done=sizeList([...x.done,...y.done].join(',')),all=sizeList([...x.size,...y.size].join(',')),total=Math.max(x.total,y.total),
+    size=all.filter(z=>abc(z)||done.includes(z)||!all.some(q=>q!==z&&baseOf(q)===z)); // đã tách A, B thì bỏ size trơn chưa truyền
+  return[k,{size,done,total,on:!size.length&&!total}]}));
 // Một câu số liệu của một lô, và bảng số liệu theo lô
-const lotText=f=>[`đã truyền In ${f.n}/${f.all} file${f.on.length?' ('+f.on.join(', ')+')':''}`,f.doing?`đang làm ${f.doing} (${f.off.join(', ')})`:'',`còn lại ${f.left}`].filter(Boolean).join(', ');
+const tail=f=>f.pick?`, ${f.s==='done'?'chờ truyền In'+(f.pick<f.left?' '+f.pick:''):'chưa bắt đầu'+(f.pick<f.left?', đã chọn '+f.pick:'')}: ${grp(f.off)}`:'';
+const lotText=f=>[`đã truyền In ${f.n}/${f.all} file${f.on.length?': '+grp(f.on):''}`,f.doing?`đang làm ${f.doing}: ${grp(f.off)}`:'',`còn lại ${f.left}${tail(f)}`].filter(Boolean).join('; ');
 const lotTable=(rows,sum)=>`<table class="tb"><thead><tr><th>Lô</th><th>Tổng file</th><th>Đã truyền</th><th>Đang làm</th><th>Còn lại</th></tr></thead><tbody>${[...rows,...(rows.length>1?[[sum,addUp(rows.map(x=>x[1])),1]]:[])].map(([l,f,b])=>`<tr${b?' class="sum"':''}><th>${l}</th><td>${f.all}</td><td${f.rest?'':' class="ok"'}>${f.rest?'':'✓ '}${f.n}</td><td>${f.doing}</td><td>${f.left}</td></tr>`).join('')}</tbody></table>`;
 const by=n=>typeof n==='string'?n:'';
 // Dữ liệu dùng chung có thể thiếu trường, nên chuẩn hóa trước khi vẽ.
@@ -363,7 +374,7 @@ const canDrag=t=>$('sort').value==='rank'&&t.status!=='done'&&writable();
 const byRank=(a,b)=>a.rank-b.rank||a.id.localeCompare(b.id);
 const rowHtml=t=>`<button class="tick" data-tick aria-label="${t.status==='done'?'Mở lại':'Đánh dấu xong'}: ${esc(t.title)}" ${writable()?'':'disabled'}><span>${t.status==='done'?'✓':''}</span></button><button class="open" data-open><strong>${esc(t.title)}</strong><span class="sm soft">${[...tag(t),t.owner||'Chưa giao',stepOf(t),t.group===GROUP?'':t.group,dueText(t),npic(t)?npic(t)+' ảnh':''].filter(Boolean).map(esc).join(' · ')}</span></button>${fileRow(t)}<div class="prog"><div class="pn"><span class="sm">${t.progress}%</span>${noteRow(t)}</div><div class="track" style="margin-top:2px"><i style="width:${t.progress}%"></i></div></div><div>${pill(t)}</div>${canDrag(t)?`<button class="grip" data-grip aria-label="Kéo để đổi độ ưu tiên: ${esc(t.title)}. Dùng phím mũi tên lên, xuống nếu có bàn phím."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>`:''}`;
 const noteRow=t=>{const l=logs(t).find(l=>l.n);return l?`<button class="rn sm" data-open aria-label="Xem ghi chú: ${esc(t.title)}"><b>Ghi chú ${esc(new Date(+l.t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}))}${by(l.by)?' · '+esc(by(l.by)):''}</b><span>${esc(l.n)}</span></button>`:''};
-const fileRow=t=>{const f=files(t);return f?`<button class="lots sm" data-open aria-label="Xem size từng lô: ${esc(t.title)}">${f.parts.map(([l,x])=>`<b>${l}</b><span>${x.n?`<span><b class="ok">✓ Đã truyền In ${x.n}/${x.all} file</b>: ${esc(x.on.join(', '))}</span>`:''}${x.doing?`<span><b>Đang làm ${x.doing}/${x.all} file</b>: ${esc(x.off.join(', '))}</span>`:''}<span>Còn lại ${x.left} file</span></span>`).join('')}</button>`:''};
+const fileRow=t=>{const f=files(t);return f?`<button class="lots sm" data-open aria-label="Xem size từng lô: ${esc(t.title)}">${f.parts.map(([l,x])=>`<b>${l}</b><span>${x.n?`<span><b class="ok">✓ Đã truyền In ${x.n}/${x.all} file</b>: ${esc(grp(x.on))}</span>`:''}${x.doing?`<span><b>Đang làm ${x.doing}/${x.all} file</b>: ${esc(grp(x.off))}</span>`:''}<span>${x.pick?`<b>Còn lại ${x.left}/${x.all} file</b>${esc(tail(x))}`:`Còn lại ${x.left} file`}</span></span>`).join('')}</button>`:''};
 const els=new Map();
 function rows(list){
   const box=$('rows'),keep=new Set(list.map(t=>t.id));
@@ -428,7 +439,7 @@ function find(){
       if(ws.every(w=>hit(x,w,strict)))main.push([t]);else{const l=n.find(l=>ws.every(w=>hit(x+' | '+l.n+' | '+by(l.by),w,strict)));if(l)note.push([t,l])}}
     return[main,note]};
   let[a,b]=look(true);if(!a.length&&!b.length)[a,b]=look(false);
-  const sz=t=>LOTS.filter(l=>t.lots[l[0]]?.size.some(x=>ws.some(w=>/\d/.test(w)&&hit(x,w)))).map(l=>`${l[1]}: ${t.lots[l[0]].size.filter(x=>ws.some(w=>/\d/.test(w)&&hit(x,w))).map(x=>x+(t.lots[l[0]].done.includes(x)?' đã truyền In':' đang làm')).join(', ')}`).join('. ');
+  const sz=t=>LOTS.filter(l=>t.lots[l[0]]?.size.some(x=>ws.some(w=>/\d/.test(w)&&hit(x,w)))).map(l=>`${l[1]}: ${t.lots[l[0]].size.filter(x=>ws.some(w=>/\d/.test(w)&&hit(x,w))).map(x=>x+(t.lots[l[0]].done.includes(x)?' đã truyền In':t.status==='done'?' chờ truyền In':t.status==='todo'?' chưa bắt đầu':' đang làm')).join(', ')}`).join('. ');
   const row=([t,l])=>`<button class="ct" data-v="${esc(t.id)}"><span class="hd"><strong>${glow(t.title,ws)}</strong>${pill(t)}</span><span class="sm soft">${facts_(t).map(x=>glow(x,ws)).join(' · ')}</span>${files(t)?`<span class="sm">${files(t).parts.map(([n,f])=>`${n} ${f.n}/${f.all} file đã truyền`).join(' · ')}</span>`:''}${sz(t)?`<span class="sm">${glow(sz(t),ws)}</span>`:''}${l?`<span class="sm say">${glow(l.n,ws)}\n${esc([when(l.t),by(l.by)].filter(Boolean).join(' · '))}</span>`:''}</button>`;
   const h=`<p role="status">${a.length+b.length?`Tìm thấy <b>${a.length+b.length} việc</b> có “${esc(q)}”`:loaded||demo?`Không có việc nào có “${esc(q)}”. Thử gõ ngắn hơn, ví dụ một phần của mã.`:'Đang tải công việc…'}</p>`+[...a,...b].map(row).join('')+'<button data-x>Xóa tìm kiếm</button>';
   if($('found')._h!==h){$('found')._h=h;$('found').innerHTML=h}
@@ -447,6 +458,8 @@ const added=(t,k,x)=>{const l=logs(t).at(-1);return inLog(t,k,x,'thêm size')||{
 // Bản mới lưu giờ từng size ở at; dữ liệu cũ thì suy từ nhật ký
 function sentAt(t,k,x){const a=obj(obj(t.raw[k]).at)[sizeKey(x)];if(a&&+a.t)return{t:+a.t,by:by(a.by)};
   const l=inLog(t,k,x,'đã truyền In');if(l)return l;const s=added(t,k,x).t,d=logs(t).reverse().find(y=>y.x&&y.t>=s);return d?{t:+d.t,by:by(d.by)}:{t:0,by:''}}
+// lúc mã chuyển sang đang làm (tính cả lúc vướng) trong lần làm này
+const began=t=>{let b=0;for(const l of logs(t)){if(l.s!=='doing'&&l.s!=='blocked')break;b=+l.t}return b};
 const prio=t=>{const i=tasks.filter(x=>x.status!=='done').indexOf(t);return i<0?'':'Ưu tiên số '+(i+1)};
 const lotKey=n=>LOTS.find(l=>l[1]===n)[0],line=(...a)=>a.filter(Boolean).map(esc).join(' · ');
 const ct=(t,body,x='',lo='')=>`<button class="ct" data-v="${esc(t.id)}"${lo?` data-l="${lo}"`:''}><span class="hd"><strong>${esc(t.title)}</strong>${x}</span>${body.filter(Boolean).map(y=>y.startsWith('<span')?y:`<span class="sm">${y}</span>`).join('')}</button>`;
@@ -469,13 +482,16 @@ const INFO={
       return ct(t,[`<b class="sm">Vướng ở: ${esc(t.step||'chưa ghi công đoạn')}</b>`,n?said(n.n,n):soft('Chưa ghi lý do. Bấm vào để ghi rõ đang vướng gì.'),s?`Vướng từ ${luc(s.t)}, đã ${span(Date.now()-s.t)}`:'',soft(line(prio(t),...tag(t),t.owner||'Chưa giao',dueText(t))),...lotLines(t)],pill(t))}),'Không có mã nào đang vướng. Khi bị vướng, mở mã đó, chọn trạng thái Đang vướng và ghi lý do.')}],
   truyen:['File đã truyền',()=>{const m=new Map;for(const{t,n,f,k}of every())for(const x of f.on){const a=sentAt(t,k,x),i=[t.id,k,Math.floor(a.t/6e4),a.by].join();if(!m.has(i))m.set(i,{t,n,k,a,z:[]});m.get(i).z.push(x)}
     const g=[...m.values()].sort((x,y)=>y.a.t-x.a.t),d=[...new Set(g.map(x=>x.a.t?dayOf(x.a.t):''))];
-    return(every().length?lotSum():'')+(d.map(y=>{const b=g.filter(x=>(x.a.t?dayOf(x.a.t):'')===y);return`<h3>${y||'Chưa rõ giờ'} (${b.reduce((c,x)=>c+x.z.length,0)} file)</h3>${b.map(x=>`<div class="day"><time>${x.a.t?hm(x.a.t):''}</time>${ct(x.t,[`<b class="sm">${x.n}, ${x.z.length} file</b>`,esc(x.z.join(', ')),soft(line(x.a.by&&x.a.by+' cập nhật',npic(x.t)?npic(x.t)+' ảnh truyền In':''))],'',x.k)}</div>`).join('')}`}).join('')||'<p class="soft">Chưa có file nào được truyền In.</p>')}],
+    return(every().length?lotSum():'')+(d.map(y=>{const b=g.filter(x=>(x.a.t?dayOf(x.a.t):'')===y);return`<h3>${y||'Chưa rõ giờ'} (${b.reduce((c,x)=>c+x.z.length,0)} file)</h3>${b.map(x=>`<div class="day"><time>${x.a.t?hm(x.a.t):''}</time>${ct(x.t,[`<b class="sm">${x.n}, ${x.z.length} file</b>`,esc(grp(x.z)),soft(line(x.a.by&&x.a.by+' cập nhật',npic(x.t)?npic(x.t)+' ảnh truyền In':''))],'',x.k)}</div>`).join('')}`}).join('')||'<p class="soft">Chưa có file nào được truyền In.</p>')}],
   lam:['File đang làm',()=>{const a=every().filter(x=>x.f.doing),o=tasks.filter(t=>t.status==='doing'&&!files(t)?.doing);
-    return sect(`Đang làm (${a.reduce((c,x)=>c+x.f.doing,0)} file)`,a.map(({t,n,f,k})=>{const s=added(t,k,f.off[0]);return ct(t,[`<b class="sm">${n}, ${f.doing}/${f.all} file: ${esc(f.off.join(', '))}</b>`,`${t.status==='doing'?esc(stepOf(t)||'Chưa chọn công đoạn'):esc(ST[t.status])}, tiến độ ${t.progress}%`,soft(line(prio(t),t.kind,t.owner||'Chưa giao',dueText(t))),s.t?`Bắt đầu lúc ${luc(s.t)}`:'',noteOf(t)],'',k)}),'Không có file nào đang làm.')
+    return sect(`Đang làm (${a.reduce((c,x)=>c+x.f.doing,0)} file)`,a.map(({t,n,f,k})=>{const s={t:Math.max(added(t,k,f.off[0]).t,began(t))};return ct(t,[`<b class="sm">${n}, ${f.doing}/${f.all} file: ${esc(grp(f.off))}</b>`,`${t.status==='doing'?esc(stepOf(t)||'Chưa chọn công đoạn'):esc(ST[t.status])}, tiến độ ${t.progress}%`,soft(line(prio(t),t.kind,t.owner||'Chưa giao',dueText(t))),s.t?`Bắt đầu lúc ${luc(s.t)}`:'',noteOf(t)],'',k)}),'Không có file nào đang làm.')
       +(o.length?`<h3>Mã đang làm nhưng chưa chọn size (${o.length})</h3><p class="sm soft">Bấm vào mã để thêm size đang làm, số liệu sẽ đúng hơn.</p>${o.map(openCt).join('')}`:'')}],
   con:['File còn lại',()=>{const a=every().filter(x=>x.f.left).sort((x,y)=>(x.t.status==='done')-(y.t.status==='done')||byRank(x.t,y.t));
-    return sect(`Chưa làm (${a.reduce((c,x)=>c+x.f.left,0)} file)`,a.map(({t,n,f,k})=>ct(t,[`<b class="sm">${n}: còn ${f.left}/${f.all} file chưa chọn size</b>`,f.n?`Đã truyền In ${f.n}: ${esc(f.on.join(', '))}`:'',f.doing?`Đang làm ${f.doing}: ${esc(f.off.join(', '))}`:'',soft(line(prio(t),t.kind,t.owner||'Chưa giao',stepOf(t),dueText(t)))],pill(t),k)),'Không còn file nào chưa làm.')
-      +(a.length?'<p class="sm soft">Trang chỉ biết tổng số file, chưa biết là size nào. Bấm vào mã để chọn size khi bắt đầu làm.</p>':'')}],
+    const box=(h,b,n,say)=>b.length?sect(`${h} (${b.reduce((c,x)=>c+n(x.f),0)} file)`,b.map(({t,n:m,f,k})=>ct(t,[`<b class="sm">${m}, ${esc(say(f))}</b>`,f.n?`Đã truyền In ${f.n}: ${esc(grp(f.on))}`:'',f.doing?`Đang làm ${f.doing}: ${esc(grp(f.off))}`:'',soft(line(prio(t),t.kind,t.owner||'Chưa giao',stepOf(t),dueText(t)))],pill(t),k))):'';
+    const pick=f=>`${f.pick}/${f.all} file: ${grp(f.off)}`,none=a.filter(x=>x.f.left>x.f.pick);
+    return a.length?box('Đã xong, chờ truyền In',a.filter(x=>x.f.pick&&x.t.status==='done'),f=>f.pick,pick)+box('Đã chọn size, chưa bắt đầu',a.filter(x=>x.f.pick&&x.t.status!=='done'),f=>f.pick,pick)
+      +box('Chưa chọn size',none,f=>f.left-f.pick,f=>`${f.left-f.pick}/${f.all} file chưa có size`)
+      +(none.length?'<p class="sm soft">Với các file này, trang chỉ biết số lượng, chưa biết là size nào. Bấm vào mã để chọn size.</p>':''):'<h3>Còn lại (0 file)</h3><p class="soft">Không còn file nào chưa làm.</p>'}],
   tb:['Tiến độ trung bình',()=>`<p>${avg(tasks)}% là trung bình cộng tiến độ của ${tasks.length} việc.</p>`+sect('Từ thấp đến cao',[...tasks].sort((x,y)=>x.progress-y.progress).map(t=>ct(t,[who_(t),`<b class="sm">${t.progress}%</b>`,...lotLines(t)],pill(t))))]
 };
 let info='';
@@ -533,18 +549,18 @@ function formLots(){
 function setLots(v,k){
   L=Object.fromEntries(LOTS.filter(l=>l[0]!=='khac'||v.khac).map(l=>{const x=v[l[0]]||NOLOT;return[l[0],{sz:new Set(x.size),pr:new Set(x.done),total:x.total,on:x.on}]}));
   const has=LOTS.map(l=>l[0]).filter(x=>v[x]);cur=k&&L[k]?k:has.find(x=>lotFile(v[x]).rest)||has[0]||'mau';
-  sz=L[cur].sz;pr=L[cur].pr;putTotal(L[cur].total);drawSizes();
+  sz=L[cur].sz;pr=L[cur].pr;putTotal(L[cur].total);drawSizes();drawAbc(1);
 }
 const toLot=k=>{typed();setLots(formLots(),k);tapped=true;showStep();dupe()};
 $('lots').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;toLot(k);$('lots').querySelector(`[data-l=${k}]`).focus()};
 const putTotal=v=>{$('total').innerHTML='<option value="0">Theo số size</option>'+[...new Set([...Array.from({length:30},(_,i)=>i+1),...(v?[v]:[])])].map(x=>`<option value="${x}">${x} file</option>`).join('');$('total').value=v||0};
 function drawFiles(){
-  const v=val(),all=files(v),l=v.lots[cur],f=l&&lotFile(l),a=l?l.size:[],nm=LOTS.find(x=>x[0]===cur)[1];
+  const v=val(),all=files(v),l=v.lots[cur],f=l&&lotFile(l,v.status),a=l?l.size:[],nm=LOTS.find(x=>x[0]===cur)[1];
   $('lots').innerHTML=LOTS.filter(x=>L[x[0]]).map(([k,n])=>{const x=v.lots[k]&&lotFile(v.lots[k]);return`<button type="button" data-l="${k}" aria-pressed="${k===cur}"><b>${n}</b><span>${x?.all?`${x.rest?'':'✓ '}${x.n}/${x.all} file`:x?'Đã chọn':'Chưa có'}</span></button>`}).join('');
   $('prs').innerHTML=a.map(x=>`<button type="button" data-z="${esc(x)}" aria-pressed="${pr.has(x)}">${esc(x)}</button>`).join('');
-  $('prl').textContent=a.length?`${a.length} size của ${nm} đang ở bước nào? Chạm từng size nếu chỉ xong một phần.`:`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
-  $('lotst').hidden=!a.length;$('lotst').firstChild.setAttribute('aria-pressed',!!f&&!f.n);$('lotst').lastChild.setAttribute('aria-pressed',!!f&&f.n>0&&!f.doing);
-  $('fsum').textContent=f?.all?`${nm}: đã truyền In ${f.n}/${f.all} file, đang làm ${f.doing}, còn lại ${f.left}.`:'';
+  $('prl').textContent=a.length?`${many(a)} của ${nm} đang ở bước nào? Chạm từng ${a.some(abc)?'file':'size'} nếu chỉ xong một phần.`:`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
+  $('lotst').hidden=!a.length;$('lotst').firstChild.setAttribute('aria-pressed',!!f&&!f.n&&f.doing>0);$('lotst').lastChild.setAttribute('aria-pressed',!!f&&f.n>0&&f.n===a.length);
+  $('fsum').textContent=f?.all?`${nm}: đã truyền In ${f.n}/${f.all} file, đang làm ${f.doing}, còn lại ${f.left}${f.pick?f.s==='done'?' (chờ truyền In)':' (chưa bắt đầu)':''}.`:'';
   // Còn file chưa truyền thì chưa chọn được Đã truyền In cho cả mã; đủ các lô thì trạng thái tự chuyển
   const o=$('status').querySelector('[value=sent]');if(all?.rest){if(o?.selected)$('status').value='doing';o?.remove()}else if(!o)$('status').add(new Option(...SENT));
   $('fall').innerHTML=all?.parts.length>1?lotTable(all.parts,'Cả mã'):'';
@@ -557,23 +573,40 @@ function recount(){
   else if($('status').value==='sent')to('doing',90);
   showStep();
 }
-$('total').onchange=()=>{L[cur].total=+$('total').value;recount()};
-$('prs').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;pr.has(x)?pr.delete(x):pr.add(x);recount();$('prs').querySelector(`[data-z="${CSS.escape(x)}"]`)?.focus()};
+$('total').onchange=()=>{L[cur].total=+$('total').value;recount();drawAbc(1)};
+// Bắt đầu làm hoặc đã truyền một phần thì mã không còn là Chưa làm
+const begin=()=>{if(st()!=='todo'&&st()!=='done')return;$('status').value='doing';if(+$('progress').value===100){$('progress').value=90;$('pv').textContent='90%'}};
+$('prs').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;if(pr.has(x))pr.delete(x);else{pr.add(x);if(st()==='todo')begin()}recount();$('prs').querySelector(`[data-z="${CSS.escape(x)}"]`)?.focus()};
 // Đang làm hoặc đã truyền In cho mọi size đã chọn của lô đang xem
-$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.s?sz.forEach(x=>pr.add(x)):pr.clear();recount()};
+$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){sz.forEach(x=>pr.add(x));if(st()==='todo')begin()}else{pr.clear();begin()}recount()};
 const setSent=()=>{$('status').value='sent';$('progress').value=100;$('pv').textContent='100%'};
 $('sizes').innerHTML=SIZES.map(x=>`<button type="button" data-z="${x}">${x}</button>`).join('');
 function drawSizes(){
   const a=sizeList([...sz].join(','));
-  $('size').textContent=a.length>1?a.length+' size':a[0]||'Chọn';
-  for(const b of $('sizes').children)b.setAttribute('aria-pressed',sz.has(b.dataset.z));
-  $('sizesel').hidden=!a.length||$('sizebox').hidden;$('sizesel').innerHTML=a.map(x=>`<button type="button" data-z="${esc(x)}" aria-label="Bỏ size ${esc(x)}">${esc(x)}</button>`).join('');
+  $('size').textContent=a.length>1?many(a):a[0]||'Chọn';
+  for(const b of $('sizes').children){const z=b.dataset.z,c=a.filter(x=>x!==z&&baseOf(x)===z).map(x=>abc(x)[2]).join('');b.setAttribute('aria-pressed',sz.has(z)||!!c);b.textContent=z+(c&&' '+c)}
+  $('sizesel').hidden=!a.length||$('sizebox').hidden;$('sizesel').innerHTML=a.map(x=>`<button type="button" data-z="${esc(x)}" aria-label="Bỏ size ${esc(x)}">${esc(x)}</button>`).join('');drawAbc();
 }
-const flipSize=e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;sz.has(x)?(sz.delete(x),pr.delete(x)):sz.add(x);drawSizes();recount()};
+const many=a=>{const n=bases(a).length;return n+' size'+(n<a.length?`, ${a.length} file`:'')};
+// Thêm size có chữ cái thì thay size trơn (giữ dấu đã truyền In); đã có chữ cái thì không thêm size trơn nữa
+const addSize=x=>{const b=baseOf(x);if(b===x){if([...sz].some(y=>y!==x&&baseOf(y)===x))return}else if(sz.delete(b)&&pr.delete(b))pr.add(x);sz.add(x)};
+const dropSize=x=>{sz.delete(x);return pr.delete(x)};
+const flipSize=e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z,all=[...sz].filter(y=>y===x||baseOf(y)===x);all.length?all.forEach(dropSize):addSize(x);drawSizes();recount()};
+// Một size có nhiều file: mỗi size đã chọn một dòng, bấm A, B, C, D cho từng file
+function drawAbc(auto){
+  const a=sizeList([...sz].join(',')),bs=bases(a).filter(b=>b.endsWith('#')),got=a.some(abc),total=L[cur].total,one=bs.length===1&&!got&&total>1&&total<5;
+  $('abc').hidden=!bs.length;if(auto)$('abc').open=got||one;
+  $('abc').firstChild.textContent=one?`${total} file đều là size ${bs[0]}? Chọn A, B, C, D`:'Một size có nhiều file? Chọn A, B, C, D';
+  $('abcs').innerHTML=bs.map(b=>`<div role="group" aria-label="File của size ${esc(b)}"><b>${esc(b)}</b>${[...new Set(['A','B','C','D',...a.filter(x=>x!==b&&baseOf(x)===b).map(x=>abc(x)[2])])].map(c=>`<button type="button" data-c="${esc(b+c)}" aria-label="${esc(b+c)}" aria-pressed="${sz.has(b+c)}">${c}</button>`).join('')}</div>`).join('');
+}
+$('abcs').onclick=e=>{const t=e.target.closest('[data-c]');if(!t)return;const x=t.dataset.c,b=baseOf(x);
+  if(sz.has(x)){const was=dropSize(x);if(![...sz].some(y=>baseOf(y)===b)){sz.add(b);if(was)pr.add(b)}}else addSize(x);
+  drawSizes();recount();$('abcs').querySelector(`[data-c="${CSS.escape(x)}"]`)?.focus()};
 $('sizes').onclick=$('sizesel').onclick=flipSize;
 const openSizes=v=>{$('sizebox').hidden=!v;$('size').setAttribute('aria-expanded',v);$('sizesel').hidden=!v||!sz.size};
 $('size').onclick=()=>{const v=$('sizebox').hidden;openSizes(v);if(v){const b=$('sizes').querySelector('[aria-pressed=true]');$('sizes').scrollTop=b?b.offsetTop-$('sizes').offsetTop-50:0}};
-const typed=()=>{const a=sizeList($('sizex').value).filter(x=>!sz.has(x));$('sizex').value='';if(!a.length)return;a.forEach(x=>sz.add(x));drawSizes();recount()};
+// gõ "100#A, B" thì hiểu là 100#A và 100#B
+const typed=()=>{const a=sizeList($('sizex').value.replace(/(\d+)\s*#\s*([a-z](?:(?:\s*[,+/]\s*|\s+)[a-z](?![\p{L}\p{N}]))+)/giu,(_,n,c)=>c.match(/[a-z]/gi).map(y=>n+'#'+y).join(','))).filter(x=>!sz.has(x));$('sizex').value='';if(!a.length)return;a.forEach(addSize);drawSizes();recount()};
 $('sizeadd').onclick=typed;$('sizex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typed()}};
 // Một mã file chỉ có một việc: cùng tên (không kể hoa thường, khoảng trắng), và không khác phân loại. Các lô nằm chung trong việc đó.
 const code=x=>x.toLocaleLowerCase('vi').normalize('NFC').replace(/[^\p{L}\p{N}+#]/gu,'');
@@ -840,7 +873,7 @@ $('cls').onchange=$('who').onchange=$('sort').onchange=render;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Đã sao chép. Dán vào Zalo, email hoặc nơi bạn cần.')}catch{toast('Trình duyệt không cho sao chép.')}};
 $('csv').onclick=()=>{
   const c=s=>'"'+String(s).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
-  const body='\ufeff'+[['Tên việc','Phân loại','Loại lô','Size','Người phụ trách','Nhóm','Hạn','Trạng thái','Công đoạn','Tiến độ (%)','Đã truyền In','Số ảnh','Ghi chú gần nhất','Tổng file','File đã truyền','File đang làm','File còn lại','Size đã truyền','Size đang làm'],...tasks.map(t=>[t.title,t.kind,t.batch,LOTS.filter(l=>t.lots[l[0]]?.size.length).map(l=>l[1]+': '+t.lots[l[0]].size.join(', ')).join('; '),t.owner,t.group,t.due,ST[t.status],stepOf(t),t.progress,t.sent?'Có':'',npic(t),lastNote(t),...(f=>f?[f.all,f.n,f.doing,f.left,each(f,x=>x.on.join(', ')),each(f,x=>x.off.join(', '))]:['','','','','',''])(files(t))])].map(r=>r.map(c).join(',')).join('\r\n');
+  const body='\ufeff'+[['Tên việc','Phân loại','Loại lô','Size','Người phụ trách','Nhóm','Hạn','Trạng thái','Công đoạn','Tiến độ (%)','Đã truyền In','Số ảnh','Ghi chú gần nhất','Tổng file','File đã truyền','File đang làm','File còn lại','Size đã truyền','Size đang làm','Size chưa bắt đầu hoặc chờ truyền In'],...tasks.map(t=>[t.title,t.kind,t.batch,LOTS.filter(l=>t.lots[l[0]]?.size.length).map(l=>l[1]+': '+t.lots[l[0]].size.join(', ')).join('; '),t.owner,t.group,t.due,ST[t.status],stepOf(t),t.progress,t.sent?'Có':'',npic(t),lastNote(t),...(f=>f?[f.all,f.n,f.doing,f.left,each(f,x=>x.on.join(', ')),each(f,x=>x.doing?x.off.join(', '):''),each(f,x=>x.pick?x.off.join(', '):'')]:['','','','','','',''])(files(t))])].map(r=>r.map(c).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='tien-do-'+plus(0)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 function setDemo(on){
