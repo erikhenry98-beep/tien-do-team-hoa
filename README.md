@@ -20,3 +20,5 @@ Cách đếm file: size đã chọn chỉ tính là đang làm khi mã ở trạ
 Một mã có thể có nhiều phân loại: `kind` là một chuỗi, cách nhau bằng dấu phẩy (`RS, EVA`). Thêm mã trùng tên thì phân loại mới được cộng vào mã đã có.
 
 Mã có từ 2 phân loại: `who/<phân loại>` ghi ai làm loại nào (`owner` vẫn là tất cả mọi người của mã), và mỗi size ghi thêm phân loại ở đầu (`RS 220#`, `EVA 220#` là 2 file). Size không có phân loại ở đầu là size chưa chia.
+
+Ghi chú: mỗi lần lưu là một mục mới trong `log` (trường `n`), không đè ghi chú cũ. Danh sách hiện 3 ghi chú mới nhất; ghi chú bị ẩn có `h: true` và vẫn nằm trong Lịch sử.
