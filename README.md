@@ -16,3 +16,5 @@ Xem phim Tết chạy bao nhiêu hình mỗi giây trên một máy: mở trang 
 Bấm vào các số liệu ở đầu trang để xem bảng chi tiết (`INFO` trong `index.html`). Giờ truyền In từng size lưu ở `lots/<lô>/at/<size>` = `{t, by}`; dữ liệu cũ chưa có thì suy từ nhật ký.
 
 Cách đếm file: size đã chọn chỉ tính là đang làm khi mã ở trạng thái Đang làm hoặc Đang vướng; mã Chưa làm, hoặc Xong mà chưa truyền In, thì size đó nằm trong phần còn lại. Một size có nhiều file thì thêm chữ cái (`100#A`, `100#B`), mỗi chữ là một file.
+
+Một mã có thể có nhiều phân loại: `kind` là một chuỗi, cách nhau bằng dấu phẩy (`RS, EVA`). Thêm mã trùng tên thì phân loại mới được cộng vào mã đã có.
