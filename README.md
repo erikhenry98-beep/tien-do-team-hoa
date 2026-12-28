@@ -18,3 +18,5 @@ Bấm vào các số liệu ở đầu trang để xem bảng chi tiết (`INFO`
 Cách đếm file: size đã chọn chỉ tính là đang làm khi mã ở trạng thái Đang làm hoặc Đang vướng; mã Chưa làm, hoặc Xong mà chưa truyền In, thì size đó nằm trong phần còn lại. Một size có nhiều file thì thêm chữ cái (`100#A`, `100#B`), mỗi chữ là một file.
 
 Một mã có thể có nhiều phân loại: `kind` là một chuỗi, cách nhau bằng dấu phẩy (`RS, EVA`). Thêm mã trùng tên thì phân loại mới được cộng vào mã đã có.
+
+Mã có từ 2 phân loại: `who/<phân loại>` ghi ai làm loại nào (`owner` vẫn là tất cả mọi người của mã), và mỗi size ghi thêm phân loại ở đầu (`RS 220#`, `EVA 220#` là 2 file). Size không có phân loại ở đầu là size chưa chia.
