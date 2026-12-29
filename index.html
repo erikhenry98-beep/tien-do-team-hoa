@@ -60,7 +60,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 .row .tick{width:44px;padding:0;border:0;display:grid;place-items:center}
 .tick span{width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;line-height:1;font-size:16.5px}
 .done .tick span{background:var(--ink);color:var(--bg)}
-.in-xong .tick span{background:var(--ok);border-color:var(--ok);color:var(--okink)}.pill.in{border-color:var(--ok);color:var(--ok);font-weight:600;white-space:nowrap}
+.in-xong .tick span{background:var(--ok);border-color:var(--ok);color:var(--okink)}.pill.dain{border-color:var(--ok);color:var(--ok);font-weight:600;white-space:nowrap}
 .row .open{border:0;padding:4px 0;text-align:left;height:auto;border-radius:3px}
 .open strong{display:block;font-weight:600;overflow-wrap:anywhere}
 .open:hover strong{text-decoration:underline}
@@ -421,7 +421,7 @@ const writable=()=>demo||loaded;
 
 const bar=(n,p,x='',i='')=>`<${i?`button class="more" data-i="${esc(i)}"`:'div'}><div class="top"><span>${esc(n)}</span><b>${p}%</b></div><div class="track"><i style="width:${p}%"></i></div>${x?`<div class="sm soft">${x}</div>`:''}</${i?'button':'div'}>`;
 const dueText=t=>{if(!t.due)return'';const n=days(t.due);if(t.status==='done')return'Hạn '+dm(t.due);return n<0?'Hạn '+dm(t.due):n===0?'Hạn hôm nay':n===1?'Hạn ngày mai':'Hạn '+dm(t.due)};
-const pill=t=>late(t)?`<span class="pill hot">Quá hạn ${-days(t.due)} ngày</span>`:t.status==='blocked'?'<span class="pill hot">Đang vướng</span>':t.sent?'<span class="pill in">✓ Đã truyền In</span>':`<span class="pill">${ST[t.status]}</span>`;
+const pill=t=>late(t)?`<span class="pill hot">Quá hạn ${-days(t.due)} ngày</span>`:t.status==='blocked'?'<span class="pill hot">Đang vướng</span>':t.sent?'<span class="pill dain">✓ Đã truyền In</span>':`<span class="pill">${ST[t.status]}</span>`;
 const canDrag=t=>$('sort').value==='rank'&&t.status!=='done'&&writable();
 const byRank=(a,b)=>a.rank-b.rank||a.id.localeCompare(b.id);
 const rowHtml=t=>`<button class="tick" data-tick aria-label="${t.status==='done'?'Mở lại':'Đánh dấu xong'}: ${esc(t.title)}" ${writable()?'':'disabled'}><span>${t.status==='done'?'✓':''}</span></button><button class="open" data-open><strong>${esc(t.title)}</strong>${split(t)?ownLines(t).map(([k,x])=>`<span class="sm kw"><b>${esc(k)}</b>: ${esc(x)}</span>`).join(''):''}<span class="sm soft">${[...(split(t)?[t.batch]:tagOwn(t)),stepOf(t),t.group===GROUP?'':t.group,dueText(t),npic(t)?npic(t)+' ảnh':''].filter(Boolean).map(esc).join(' · ')}</span></button>${fileRow(t)}<div class="prog"><div class="pn"><span class="sm">${t.progress}%</span>${noteRow(t)}</div><div class="track" style="margin-top:2px"><i style="width:${t.progress}%"></i></div></div><div>${pill(t)}</div>${canDrag(t)?`<button class="grip" data-grip aria-label="Mở khung sắp xếp, đang chọn: ${esc(t.title)}. Dùng phím mũi tên lên, xuống nếu có bàn phím."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>`:''}`;
