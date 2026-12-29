@@ -24,3 +24,7 @@ Mã có từ 2 phân loại: `who/<phân loại>` ghi ai làm loại nào (`owne
 Ghi chú: mỗi lần lưu là một mục mới trong `log` (trường `n`), không đè ghi chú cũ. Ghi chú đã xác nhận có `ok: {t, by}` và hiện tick xanh. Danh sách hiện tối đa 3 ghi chú, chưa ok đứng trước.
 
 Lấy chữ từ ảnh: hàm `reader` trong `index.html` dùng chung cho Tên việc (`DocChu.read`, tìm dòng tô sáng) và Ghi chú (`DocChu.text`, đọc cả đoạn). Cả hai thử `picked` trước: nếu trong ảnh có một hay nhiều dòng file đang chọn (có đuôi file hoặc cột ngày) thì lấy tên từng file; Ghi chú kèm thêm ngày giờ, Tên việc thì không. Ảnh được đọc ngay trên máy, không gửi và không lưu.
+
+Sắp xếp ưu tiên: nhấn giữ (hoặc chạm) nút hai gạch mở khung `#xep` liệt kê gọn mọi mã chưa xong, kéo trong khung, thả tay là ghi `rank`. Khung không theo bộ lọc đang bật.
+
+Tiến độ %: trang tự tính (`pctOf`), không kéo tay. Mỗi file: chưa bắt đầu 0%, Chỉnh lý 3D hoặc chưa chọn công đoạn 40%, Đang dán hoa 70%, đã truyền In 100%; mã là trung bình các file, chỉ mã Xong mới 100%. Số `progress` lưu trong dữ liệu chỉ để tham khảo, trang luôn tính lại.
