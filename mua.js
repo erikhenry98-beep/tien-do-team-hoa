@@ -54,7 +54,10 @@ function ve(dt){g.clearRect(0,0,W,H);const tet=mua==='tet',den=toi.matches;
     g.globalAlpha=.88;g.save();g.translate(x,d.y);g.rotate(d.a);g.fillStyle=d.k;
     if(d.ca){for(let j=0;j<5;j++){g.rotate(1.2566);g.beginPath();g.ellipse(0,-d.r*.75,d.r*.52,d.r*.68,0,0,6.3);g.fill()}g.fillStyle='#c4471b';g.beginPath();g.arc(0,0,d.r*.28,0,6.3);g.fill()}
     else{g.scale(1,.55+.4*Math.abs(Math.cos(d.p)));g.beginPath();g.ellipse(0,0,d.r*.62,d.r,0,0,6.3);g.fill()}
-    g.restore()});g.globalAlpha=1}
+    g.restore()});g.globalAlpha=1;
+  // hoa và tuyết bay phía sau khung số liệu, không che chữ
+  const k=document.getElementById('facts')?.getBoundingClientRect();
+  if(k&&k.bottom>0&&k.top<H){g.globalCompositeOperation='destination-out';g.beginPath();g.roundRect?g.roundRect(k.left,k.top,k.width,k.height,26):g.rect(k.left,k.top,k.width,k.height);g.fill();g.globalCompositeOperation='source-over'}}
 function chay(t){cho=0;if(mua==='thuong'||document.hidden)return;
   if(it.matches){ve(0);return}
   if(!window.dangPhim&&!window.dangBang&&t-truoc>10){ve(Math.min(.05,(t-truoc)/1000));truoc=t}
