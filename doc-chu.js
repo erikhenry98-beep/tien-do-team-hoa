@@ -258,7 +258,12 @@ function lit(g,w,h,b){
     const all=[...v,...u,...d].sort((p,q)=>p-q),q=at(all,.95)-at(all,.5)>at(all,.5)-at(all,.05)?.25:.75;dif[0].push(at(v,q)-at(u,q));dif[1].push(at(v,q)-at(d,q))}
   const[u,d]=dif.map(a=>a.sort((p,q)=>p-q)[a.length>>1]||0);return u*d>0?Math.min(Math.abs(u),Math.abs(d)):0;
 }
-// Phần cần giữ của ảnh xác nhận: từ thanh đường dẫn đến hết danh sách file và dòng 3D-PRINTER (dải b), để ảnh ghép gọn và nhẹ.
+// Mép trái danh sách file (0..1), ngay sau dòng ổ đĩa đang sáng ở cột trái; tìm bằng nền sáng, không đọc chữ. Không thấy thì 0.
+function side(img){
+  const{g,w,h}=gray(img,W0),big=Math.max(h,1400)*.055;let top=null;
+  for(const b of findBands(g,w,h,big/h))if(b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6&&b.x0<w*.2&&b.x1<w*.45){const v=lit(g,w,h,b);if(v>=6&&(!top||v>top.v))top={v,b}}
+  return top?(top.b.x1+12)/w:0}
+// Phần cần giữ của ảnh xác nhận: từ thanh đường dẫn đến hết danh sách file và dòng 3D-PRINTER (dải b), để ảnh gọn và nhẹ.
 // Chỉ cắt khi nhận ra đúng cấu trúc cửa sổ: thanh đường dẫn, tiêu đề cột, rồi các dòng file cách đều. Không chắc thì null, giữ cả ảnh.
 function essence(g,w,h,b){
   const X0=Math.round(b.x1+12),X1=w-6,xm=(X0+X1)/2;if(X1-X0<w*.35)return null;
@@ -286,7 +291,7 @@ async function sentPath(img){
   const{g,w:W,h}=gray(img,W0),big=Math.max(h,1400)*.055,bands=findBands(g,W,h,big/h).sort((a,b)=>b.score-a.score);
   // cột trái trước: dòng ổ đĩa đang được tô sáng
   for(const b of bands.filter(b=>b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6&&lit(g,W,h,b)>=6).slice(0,12)){
-    const q=await row(img,b);if(q&&isPrinterRow(q,b.x0<=30))return{ok:1,by:'side',text:q.text,keep:essence(g,W,h,b)}}
+    const q=await row(img,b);if(q&&isPrinterRow(q,b.x0<=30))return{ok:1,by:'side',text:q.text,keep:essence(g,W,h,b),x0:(b.x1+12)/W}}
   // rồi đến thanh đường dẫn; ảnh chụp nghiêng thì xoay thẳng theo các dải vừa tìm được
   const ks=bands.filter(b=>b.n>=11).slice(0,5).map(b=>b.k).sort((a,b)=>a-b),k=ks[ks.length>>1]||0;let pic=img;
   if(Math.abs(k)>.012){const[c,x]=canvas(img.width,img.height);x.translate(c.width/2,c.height/2);x.rotate(-Math.atan(k));x.drawImage(img,-c.width/2,-c.height/2);pic=c}
@@ -300,7 +305,7 @@ async function sentPath(img){
 window.DocChu={sent:serial(async img=>{await load();return sentPath(img)}),picked:serial(picked),
   text:serial(async(img,m)=>{await load();const f=await picked(img,m);if(f){f.lines.forEach(l=>{if(l.when)l.text+=' - '+l.when});return f}
     const lines=await prose(img,m),screen=!m&&lines.some(l=>UI.test(l.text));return{screen,mark:m||null,lines:lines.filter(l=>!UI.test(l.text)).slice(0,40)}}),
-  load,find:findBands,onprogress(f){progress=f},
+  load,find:findBands,side,onprogress(f){progress=f},
   read:serial(async img=>{
     await load();const many=await picked(img,null,true);if(many)return many;const{g,w,h}=gray(img,W0);
     let bs=findBands(g,w,h).filter(b=>b.n>=11&&b.ink>.04&&b.ink<.55).sort((a,b)=>b.score-a.score).slice(0,3);
