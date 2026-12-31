@@ -223,7 +223,38 @@ async function prose(img,m){
   let best=[];for(const f of[()=>even(img,m),()=>even(img,m,1300),raw]){const a=await run(f());if(sum(a)>sum(best))best=a;if(avg(best)>=88)break}
   return best;
 }
-window.DocChu={picked:serial(picked),
+// ----- Ảnh xác nhận đã truyền In: thư mục đang mở phải nằm trong ổ 3D-PRINTER -----
+// Danh sách ổ đĩa bên trái lúc nào cũng có chữ 3D-PRINTER, nên chỉ thấy chữ thì chưa đủ. Nhận một trong hai dấu hiệu:
+// thanh đường dẫn "3D-PRINTER (X:) › thư mục › …", hoặc dòng 3D-PRINTER đang được tô sáng ở danh sách bên trái.
+const PRN='PRINTER',far=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+// Phần chữ đứng sau "3D-PRINTER" trong một dòng, hoặc null nếu dòng không có. Cho phép đọc sai một chữ cái.
+function afterPrinter(t){
+  const u=t.toUpperCase();
+  for(let i=0;i<u.length;i++)if(/[A-Z0-9]/.test(u[i]))for(const n of[7,6,8]){
+    const w=u.slice(i,i+n);if(w.length<n||/[^A-Z0-9|!]/.test(w)||far(w,PRN)>1||!/[38S][\sDO0BĐ]{0,3}[-–—_.~ ]{0,3}$/.test(u.slice(Math.max(0,i-6),i)))continue;
+    return t.slice(i+n)}
+  return null;
+}
+const DAY=/\d{1,2}\/\d{1,2}\/\d{2,4}/;
+function inPath(rest){ // còn thư mục con ở sau tên ổ, và không phải một dòng của danh sách file
+  if(DAY.test(rest)||/\\\\.*\\\\/.test(rest))return false;
+  const q=rest.match(/[›>»]/g)?.length||0,tail=rest.replace(/^[^\s]*\s*/,'').replace(/^[\W_]*\S*[)}\]]\S*\s*/,'');
+  return q>=2||letters(tail)>=6;
+}
+async function sentPath(img){
+  const w=await load();let side=false,other='';
+  const look=async z=>{await w.setParameters({tessedit_pageseg_mode:'11'});
+    for(const l of linesOf((await w.recognize(even(img,null,z),{},{blocks:true})).data)){const t=l.words.map(q=>q.text).join(' '),a=afterPrinter(t);
+      if(a!==null){if(inPath(a))return t;side=true}else if((t.match(/[›>»]/g)||[]).length>=2&&letters(t)>=8&&l.confidence>45)other||=t}
+    return''};
+  let t=await look(1600);if(t)return{ok:1,by:'path',text:t};
+  const{g,w:W,h}=gray(img,W0),big=Math.max(h,1400)*.055;
+  for(const b of findBands(g,W,h,big/h).filter(b=>b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6).sort((a,b)=>b.score-a.score).slice(0,10)){
+    const q=await row(img,b);if(q&&afterPrinter(q.text)!==null)return{ok:1,by:'side',text:q.text}}
+  t=await look(2400);if(t)return{ok:1,by:'path',text:t};
+  return{ok:0,why:side?'side':other?'other':'none',text:other};
+}
+window.DocChu={sent:serial(async img=>{await load();return sentPath(img)}),picked:serial(picked),
   text:serial(async(img,m)=>{await load();const f=await picked(img,m);if(f){f.lines.forEach(l=>{if(l.when)l.text+=' - '+l.when});return f}
     const lines=await prose(img,m),screen=!m&&lines.some(l=>UI.test(l.text));return{screen,mark:m||null,lines:lines.filter(l=>!UI.test(l.text)).slice(0,40)}}),
   load,find:findBands,onprogress(f){progress=f},
