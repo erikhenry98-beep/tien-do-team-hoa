@@ -258,12 +258,35 @@ function lit(g,w,h,b){
     const all=[...v,...u,...d].sort((p,q)=>p-q),q=at(all,.95)-at(all,.5)>at(all,.5)-at(all,.05)?.25:.75;dif[0].push(at(v,q)-at(u,q));dif[1].push(at(v,q)-at(d,q))}
   const[u,d]=dif.map(a=>a.sort((p,q)=>p-q)[a.length>>1]||0);return u*d>0?Math.min(Math.abs(u),Math.abs(d)):0;
 }
+// Phần cần giữ của ảnh xác nhận: từ thanh đường dẫn đến hết danh sách file và dòng 3D-PRINTER (dải b), để ảnh ghép gọn và nhẹ.
+// Chỉ cắt khi nhận ra đúng cấu trúc cửa sổ: thanh đường dẫn, tiêu đề cột, rồi các dòng file cách đều. Không chắc thì null, giữ cả ảnh.
+function essence(g,w,h,b){
+  const X0=Math.round(b.x1+12),X1=w-6,xm=(X0+X1)/2;if(X1-X0<w*.35)return null;
+  const hs=new Uint32Array(256),df=(x,y)=>Math.abs(g[y*w+x+1]-g[y*w+x-1]);let N=0,T=255,c=0;
+  for(let y=0;y<h;y+=2)for(let x=X0;x<X1;x+=2){hs[df(x,y)]++;N++}
+  while(T>12&&(c+=hs[T])<N*.01)T--;T=Math.max(12,T*.45); // nét chữ đậm hơn hẳn vân màn hình
+  const prof=(k,q)=>{const e=new Float32Array(h);for(let i=0;i<h;i++){let n=0,t=0;for(let x=X0;x<X1;x+=q){const y=Math.round(i+k*(x-xm));if(y<0||y>=h)continue;if(df(x,y)>T)t++;n++}e[i]=n?t/n:0}return e};
+  let top=null;for(let s=-15;s<=15;s++){const k=b.k+s*.004,e=prof(k,5);let v=0;for(let i=2;i<h-2;i++)v+=(e[i+2]-e[i-2])**2;if(!top||v>top.v)top={v,k}} // độ nghiêng làm các dòng chữ tách rõ nhất
+  const e=prof(top.k,2).map((v,i,a)=>((a[i-1]??v)+v+(a[i+1]??v))/3),H=b.h,rows=[]; // mỗi dòng chữ là một đỉnh: y, p là độ nổi so với khe trên và khe dưới
+  for(let i=3;i<h-3;i++){let lo=e[i],hi=e[i],ok=true;for(let d=1;d<=H*.8;d++){const u=e[i-d]??0,v=e[i+d]??0;lo=Math.min(lo,u);hi=Math.min(hi,v);if(d<=H*.35&&(u>e[i]||v>=e[i]))ok=false}
+    const p=e[i]-Math.max(lo,hi);if(ok&&p>.05)rows.push({y:i,p})}
+  // khoảng cách dòng: các dòng file đứng liền nhau và cách đều
+  const big=rows.filter(r=>r.p>=.15),gaps=big.slice(1).map((r,i)=>r.y-big[i].y).filter(d=>d>H*.65&&d<H*1.4).sort((p,q)=>p-q),s=gaps[gaps.length>>1]||H*.92;
+  // thanh đường dẫn: dòng đậm, dưới nó là tiêu đề cột (nhạt hơn) rồi đến dòng file đầu tiên. Xét từ trên xuống, nhầm lên trên thì chỉ cắt ít đi.
+  const i=rows.findIndex((r,i)=>{const a=rows[i+1],z=rows[i+2];if(r.p<.24||!z)return false;const d=a.y-r.y,q=z.y-a.y;return d>s*1.2&&d<s*2.5&&q>s*1.1&&q<s*2.1&&z.p>=.12&&a.p<r.p&&a.p<z.p}),bar=rows[i];
+  if(!bar)return null;
+  let up=0,y=bar.y;for(let n=i-1;n>=0&&rows[n].p>=.15&&y-rows[n].y<s*(up?1.3:2.6);n--){up++;y=rows[n].y}if(up>2)return null; // phía trên còn các dòng cách đều: đang ở giữa danh sách file
+  let end=bar;for(const r of rows)if(r.y>bar.y&&r.y-end.y<=s*3.5)end=r;
+  const at=(r,x)=>r.y+top.k*(x-xm),y0=Math.min(at(bar,0),at(bar,w))-s*1.5,y1=Math.max(at(end,X0),at(end,w),b.y+b.k*b.x0,b.y+b.k*b.x1)+s*1.4,pr=b.y+b.k*(b.x0+b.x1)/2;
+  if(pr<y0+s||y1-y0<s*6)return null;
+  const r={y0:Math.max(0,y0/h),y1:Math.min(1,y1/h)};return r.y1-r.y0<.9?r:null;
+}
 async function sentPath(img){
   const w=await load();let side=false,other='';
   const{g,w:W,h}=gray(img,W0),big=Math.max(h,1400)*.055,bands=findBands(g,W,h,big/h).sort((a,b)=>b.score-a.score);
   // cột trái trước: dòng ổ đĩa đang được tô sáng
   for(const b of bands.filter(b=>b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6&&lit(g,W,h,b)>=6).slice(0,12)){
-    const q=await row(img,b);if(q&&isPrinterRow(q,b.x0<=30))return{ok:1,by:'side',text:q.text}}
+    const q=await row(img,b);if(q&&isPrinterRow(q,b.x0<=30))return{ok:1,by:'side',text:q.text,keep:essence(g,W,h,b)}}
   // rồi đến thanh đường dẫn; ảnh chụp nghiêng thì xoay thẳng theo các dải vừa tìm được
   const ks=bands.filter(b=>b.n>=11).slice(0,5).map(b=>b.k).sort((a,b)=>a-b),k=ks[ks.length>>1]||0;let pic=img;
   if(Math.abs(k)>.012){const[c,x]=canvas(img.width,img.height);x.translate(c.width/2,c.height/2);x.rotate(-Math.atan(k));x.drawImage(img,-c.width/2,-c.height/2);pic=c}

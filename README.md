@@ -3,7 +3,7 @@
 Trang theo dõi công việc và báo cáo của Team Hoa, đồng bộ theo thời gian thực: https://erikhenry98-beep.github.io/tien-do-team-hoa/
 
 - Ai có link cũng xem và sửa được.
-- Dữ liệu nằm ở nhánh `/tiendo` (`tasks` là công việc, `photos` là ảnh đã thu nhỏ) của Firebase Realtime Database, địa chỉ là `DB` trong `index.html`.
+- Dữ liệu nằm ở nhánh `/tiendo` (`tasks` là công việc, `photos` là ảnh đã thu nhỏ, mỗi điện thoại giữ lại ảnh đã tải nên mỗi ảnh chỉ tải một lần) của Firebase Realtime Database, địa chỉ là `DB` trong `index.html`.
 - Muốn đổi tên người, công đoạn hoặc nhóm: sửa `TEAM`, `STEPS`, `GROUP`, `KINDS`, `BATCHES` trong `index.html`.
 - Thông báo đẩy: `bao.js` (dùng chung), `sw.js` (chạy nền trên điện thoại) và `may-gui/` (máy gửi, chạy trên Cloudflare Workers gói miễn phí). Giờ nhắc nằm ở `crons` trong `wrangler.jsonc`, tính theo giờ UTC. Địa chỉ máy gửi ở nhánh `/tiendo/maygui`.
 
@@ -29,7 +29,7 @@ Sắp xếp ưu tiên: nhấn giữ (hoặc chạm) nút hai gạch mở khung `
 
 Tiến độ %: trang tự tính (`pctOf`), không kéo tay. Mỗi file: chưa bắt đầu 0%, Chỉnh lý 3D hoặc chưa chọn công đoạn 40%, Đang dán hoa 70%, đã truyền In 100%; mã là trung bình các file, chỉ mã Xong mới 100%. Số `progress` lưu trong dữ liệu chỉ để tham khảo, trang luôn tính lại.
 
-Xác nhận đã truyền In: mọi chỗ bấm "Đã truyền In" đi qua `needProof`, phải có ảnh chụp mà `DocChu.sent` đọc thấy thư mục đang mở nằm trong ổ 3D-PRINTER (trước hết là dòng 3D-PRINTER đang tô sáng ở cột trái, không thấy thì xem thanh đường dẫn) thì nút Xác nhận mới bấm được. Trong hộp cập nhật, chạm size chỉ để chọn (`L[lô].ch`, không ghi vào dữ liệu); bấm Đã truyền In mới mở bước ảnh, một ảnh cho mọi size đang chọn của lô đó. Lô còn từ 2 file mà chưa chọn gì thì trang nhắc chọn trước; bấm Lưu khi còn size đang chọn thì trang hỏi lại. Ảnh lưu trong `photos/<mã>/<ảnh>` kèm `x` (tên file) và `z` (lô|size). Kiểm tra chạy trên điện thoại, không phải ở máy chủ.
+Xác nhận đã truyền In: mọi chỗ bấm "Đã truyền In" đi qua `needProof`, phải có ảnh chụp mà `DocChu.sent` đọc thấy thư mục đang mở nằm trong ổ 3D-PRINTER (trước hết là dòng 3D-PRINTER đang tô sáng ở cột trái, không thấy thì xem thanh đường dẫn) thì nút Xác nhận mới bấm được. Trong hộp cập nhật, chạm size chỉ để chọn (`L[lô].ch`, không ghi vào dữ liệu); bấm Đã truyền In mới mở bước ảnh, một ảnh cho mọi size đang chọn của lô đó. Lô còn từ 2 file mà chưa chọn gì thì trang nhắc chọn trước; bấm Lưu khi còn size đang chọn thì trang hỏi lại. Ảnh lưu trong `photos/<mã>/<ảnh>` kèm `x` (tên file) và `z` (lô|size), còn `pics/<ảnh>` của mã ghi ảnh đó thuộc lô nào. Mỗi lần chụp là một phần riêng trong dữ liệu; `proofs()` gom các phần theo lô và `ghep()` vẽ chúng thành một ảnh khi mở xem, nên lần sau chỉ chụp và gửi phần mới, và hai người xác nhận cùng lúc không đè ảnh của nhau. Size được chụp lại thì tính cho phần chụp sau; phần không còn size nào của riêng mình bị xóa khi lưu. Ảnh đạt nhờ cột trái được `essence` trong `doc-chu.js` cắt còn thanh đường dẫn, danh sách file và dòng 3D-PRINTER (không chắc thì giữ cả ảnh; chạm ảnh để đổi). Kiểm tra chạy trên điện thoại, không phải ở máy chủ.
 
 Khóa file đã truyền In: mọi thao tác trong hộp chạy qua `khoa()`; thao tác nào làm mất dấu đã truyền In, hoặc làm một lô đã truyền đủ bị thiếu, thì được trả lại và hỏi trước (`#mo`). Mở lại mã đã truyền In từ danh sách và xóa mã có file đã truyền cũng hỏi. Khóa chỉ để tránh chạm nhầm, không phải phân quyền.
 

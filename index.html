@@ -127,9 +127,11 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:5px;font-wei
 #prs svg{width:15px;height:15px;margin-left:7px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2.2}#pics .cap{position:absolute;inset:auto 0 0;padding:2px 5px;background:#000b;color:#fff;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 #pics div{position:relative;aspect-ratio:1;background:var(--track);border-radius:6px;overflow:hidden;display:grid;place-items:center;font-size:15.4px}
-#pics .see{padding:0;border:0;width:100%;height:100%}#pics img{width:100%;height:100%;object-fit:cover;display:block}
+#pics .see{padding:0;border:0;width:100%;height:100%}#pics img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+#pics .gh{grid-column:span 2;aspect-ratio:auto;min-height:98px}#pics .gh .see{position:absolute;inset:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:2px}
 #pics .x{position:absolute;top:0;right:0;width:44px;padding:0;border:0;display:grid;place-items:start end}#pics .x span{margin:5px;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;line-height:1}
-#view{width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#000}#view img{width:100%;height:100%;object-fit:contain;display:block}#view button{position:absolute;top:12px;right:12px;background:#000;color:#fff;border-color:#fff}
+#view{width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#000}#view img{width:100%;height:100%;object-fit:contain;display:block}#view button{position:fixed;top:12px;right:12px;background:#000;color:#fff;border-color:#fff}#view p{margin:0;padding:40dvh 20px;color:#fff;text-align:center}#view img:not([src]),#view img[src]~p{display:none}
+#view.dai{overflow:auto;padding-top:68px}#view.dai img{height:auto;max-width:900px;margin:0 auto}#view.dai.to img{width:250%;max-width:none;margin:0}
 dialog{--line:light-dark(#b4bab7,#333);--soft:light-dark(#3a443f,#a8a8a8);width:min(620px,100vw);max-width:100vw;max-height:94dvh;border:0;border-radius:10px;padding:0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -272,16 +274,16 @@ CSS.supports('color','light-dark(#000,#fff)')||(()=>{const q=matchMedia('(prefer
 <dialog id="info" aria-labelledby="it"><div class="top"><div><h2 id="it" tabindex="-1"></h2><button id="icopy">Sao chép</button><button id="iclose" aria-label="Đóng">×</button></div><div class="chips" id="itabs" role="group" aria-label="Chọn mục"></div></div><div id="ibody"></div></dialog>
 <dialog id="xep" aria-labelledby="xt"><div class="top"><h2 id="xt" tabindex="-1">Kéo để sắp xếp</h2><button id="xclose">Xong</button></div><p>Trên cùng làm trước. Thả tay là lưu. Chạm vào mã để xem đủ tên.</p><div id="xl"></div></dialog>
 <dialog id="xn" aria-labelledby="xnt"><h2 id="xnt" tabindex="-1">Xác nhận đã truyền In</h2><b id="xnw"></b>
-<p>Chụp màn hình máy tính, thấy rõ dòng <b>3D-PRINTER</b> đang sáng ở cột trái.</p><img id="xni" alt="Ảnh vừa chụp" hidden><p id="xnm" role="status"></p>
+<p>Chụp màn hình máy tính, thấy rõ dòng <b>3D-PRINTER</b> đang sáng ở cột trái.</p><p id="xnp" class="sm" hidden></p><img id="xni" alt="Ảnh vừa chụp" hidden><p id="xnm" role="status"></p>
 <div class="pick"><button type="button" id="xnc">Chụp ảnh</button><button type="button" id="xng">Chọn ảnh có sẵn</button></div>
 <div class="xnb"><button type="button" id="xno">Hủy</button><button type="button" id="xny" disabled>Xác nhận</button></div>
 <input id="xncf" type="file" accept="image/*" capture="environment" hidden><input id="xngf" type="file" accept="image/*" hidden></dialog>
 <dialog id="mo" aria-labelledby="mot"><h2 id="mot" tabindex="-1"></h2><b id="mow"></b><p id="mop"></p><div class="xnb"><button type="button" class="main" id="mon">Giữ nguyên</button><button type="button" id="moy"></button></div></dialog>
-<dialog id="view" aria-label="Xem ảnh"><img alt="Ảnh truyền In"><button type="button">Đóng</button></dialog>
+<dialog id="view" aria-label="Xem ảnh"><img alt="Ảnh truyền In"><button type="button">Đóng</button><p>Đang ghép ảnh…</p></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="doc-chu.js?v=20261231b"></script>
+<script src="doc-chu.js?v=20261231c"></script>
 <script src="ghi-am.js?v=1"></script>
 <script src="go-dau.js?v=1"></script>
 <script src="bao.js?v=3"></script>
@@ -324,7 +326,7 @@ const ownLines=t=>{const ks=kinds(t.kind),all=people(t);if(ks.length<2)return[['
   return rest.length===all.length&&all.length?[[ks.join(', '),all.join(', ')+' (chưa rõ ai làm loại nào)']]:[...ks.map(k=>[k,t.who[k]||'chưa giao']),...(rest.length?[['Chưa rõ loại',rest.join(', ')]]:[])]};
 const ownerText=t=>ownLines(t).map(([k,x])=>k?k+': '+x:x).join('; ');
 const tagOwn=t=>split(t)?[t.batch,ownerText(t)]:[...tag(t),ownerText(t)],kindOwn=t=>split(t)?[ownerText(t)]:[t.kind,ownerText(t)];
-const tag=t=>[t.kind,t.batch].filter(Boolean),npic=t=>Object.keys(t.pics).length;
+const tag=t=>[t.kind,t.batch].filter(Boolean),npic=t=>{const v=Object.values(t.pics);return v.filter(x=>typeof x!=='string').length+new Set(v.flatMap(x=>typeof x==='string'?x.split(','):[])).size}; // các lần chụp xác nhận của một lô tính là một ảnh
 // Mỗi size là một mục riêng trong sizes, nên nhiều máy cùng thêm size vào một mã thì không ghi đè nhau.
 // Mã có nhiều phân loại thì mỗi file ghi thêm phân loại ở đầu: "RS 220#" và "EVA 220#" là 2 file.
 const KRE=new RegExp('^('+KINDS.join('|')+')\\s+(\\S.*)$','i'),part=x=>{const m=KRE.exec(x),r=m?m[2]:x,a=/^(.*#)([A-Z])$/.exec(r);return{k:m?KINDS.find(k=>k.toLowerCase()===m[1].toLowerCase()):'',b:a?a[1]:r,l:a?a[2]:''}};
@@ -427,6 +429,10 @@ const fail=e=>{console.error(e?.code,e?.message);const m=/permission/i.test((e?.
 // Khi mất mạng, Firebase giữ thay đổi trong trang và tự gửi khi có mạng lại.
 const sent=(p,ms=8000)=>{let late=false;return Promise.race([p.catch(e=>{if(late)fail(e);else throw e}),new Promise(r=>setTimeout(r,ms,1))]).then(x=>{late=true;return x===1?'wait':''})};
 const demoPics={};
+// Ảnh đã tải thì giữ trong máy này. Mã ảnh không bao giờ dùng lại nên không cần kiểm tra lại, mỗi máy chỉ tải mỗi ảnh một lần.
+let khoP=null;const khoAnh=()=>khoP||=(window.caches?caches.open('anh-tien-do'):Promise.resolve(null)).catch(()=>null),tenAnh=(id,k)=>`_anh/${id}/${k}`;
+const catAnh=async(id,k,v)=>{const c=await khoAnh();if(!c)return;try{await c.put(tenAnh(id,k),new Response(JSON.stringify(v)));const a=await c.keys();for(const x of a.slice(0,Math.max(0,a.length-300)))await c.delete(x)}catch{}};
+const giuAnh=(id,ph)=>{if(!demo)for(const k in ph||{})if(ph[k])catAnh(id,k,ph[k])};
 // ph là {mã ảnh: dữ liệu ảnh, hoặc null để xóa}; ảnh và công việc được ghi cùng một lần.
 const paths=(id,ph)=>Object.fromEntries(Object.entries(ph||{}).map(([k,v])=>[`photos/${id}/${k}`,v]));
 const demoPut=(id,ph)=>{const o=demoPics[id]={...demoPics[id]};for(const k in ph)ph[k]?o[k]=ph[k]:delete o[k]};
@@ -436,16 +442,22 @@ const mix=(a,b)=>{const o={...obj(a)};for(const k in b)if(b[k]===null)delete o[k
 // Ghi xong mới báo cho các máy khác; mất mạng thì báo sau khi thay đổi được gửi đi.
 const tell=(p,id)=>{p.then(()=>Bao.update(id,mySub&&Bao.dev(mySub))).catch(e=>{if(ready&&/may|fetch/i.test(e?.message))drawPush('Việc đã lưu, nhưng chưa gửi được thông báo tới các máy khác.')});return p};
 const store={
-  async set(id,d,ph){if(demo){demoPut(id,ph);tasks=tasks.filter(t=>t.id!==id).concat(norm(id,d));render();return}return sent(tell(root.update({['tasks/'+id]:d,...paths(id,ph)}),id),ph?45000:8000)},
+  async set(id,d,ph){giuAnh(id,ph);if(demo){demoPut(id,ph);tasks=tasks.filter(t=>t.id!==id).concat(norm(id,d));render();return}return sent(tell(root.update({['tasks/'+id]:d,...paths(id,ph)}),id),ph?45000:8000)},
   async update(id,d,ph,quiet){ // quiet: không gửi thông báo đẩy
+    giuAnh(id,ph);
     if(demo){demoPut(id,ph);tasks=tasks.map(t=>{if(t.id!==id)return t;return norm(id,mix(t.src,d))});render();return}
     if(!real.some(t=>t.id===id))throw Error('gone');
     const u=paths(id,ph),at='tasks/'+id+'/';
     for(const k in d)flat(u,at+k,d[k]);
     const p=root.update(u);return sent('log'in d&&!quiet?tell(p,id):p,ph?45000:8000)},
   async del(id){if(demo){tasks=tasks.filter(t=>t.id!==id);render();return}return sent(root.update({['tasks/'+id]:null,['photos/'+id]:null}))},
-  async photos(id){if(demo)return demoPics[id]||{};
-    return Promise.race([root.child('photos/'+id).once('value').then(q=>q.val()||{}),new Promise((_,no)=>setTimeout(no,20000,Error('slow')))])}};
+  // trả về {mã ảnh: dữ liệu, hoặc null nếu không còn}; ảnh chưa tải được thì không có trong kết quả
+  async photos(id,ks){if(demo)return demoPics[id]||{};
+    const o={},c=await khoAnh();
+    await Promise.all(ks.map(async k=>{let v=null;
+      try{v=await(await c?.match(tenAnh(id,k)))?.json()}catch{}
+      try{if(!v){v=await Promise.race([root.child(`photos/${id}/${k}`).once('value').then(q=>q.val()),new Promise((_,no)=>setTimeout(no,20000,Error('slow')))]);if(v)catAnh(id,k,v)}o[k]=v}catch(e){console.error(e?.message)}}));
+    return o}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const entry=(s,p,n,k,x,ph,z)=>({[newId()]:{t:Date.now(),s,p,...(x&&s==='done'?{x:true}:{}),...(ph?{ph}:{}),...(z?{z:z.slice(0,300)}:{}),k:(s==='doing'||s==='blocked')&&k||'',n:n||'',by:me}});
 const writable=()=>demo||loaded;
@@ -644,7 +656,7 @@ const val=()=>{const v={title:$('title').value.trim(),kind:kindOn().join(', '),l
 const showPct=()=>{const v=val();$('pv').textContent=v.progress+'%';$('pi').style.width=v.progress+'%';$('pw').textContent=pctWhy(v)};
 for(const k of['input','change','click'])$('f').addEventListener(k,()=>queueMicrotask(()=>{if($('dlg').open)showPct()}));
 let stOld='todo';
-const showStep=()=>{stOld=$('status').value;for(const d of $('pics').children){const v=pics[d.dataset.p],c=d.querySelector('.cap');if(v&&c)c.textContent=capOf(v)}const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':base&&notes(base).length?'Ghi thêm ghi chú mới':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
+const showStep=()=>{stOld=$('status').value;paintPics();const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':base&&notes(base).length?'Ghi thêm ghi chú mới':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
 // Mỗi lô trong hộp đang mở: sz là size đã chọn, pr là size đã truyền In, ch là size đang chạm chọn để đánh dấu (chưa ghi gì). cur là lô đang xem.
 let L={},cur='mau',tapped=false,sz=new Set,pr=new Set;
 function formLots(){
@@ -713,27 +725,53 @@ let proof=null;
 const proofName=z=>z.length?LOTS.map(([k,n])=>[n,z.filter(x=>x.startsWith(k+'|')).map(x=>x.slice(k.length+1))]).filter(x=>x[1].length).map(([n,a])=>n+': '+a.join(', ')).join('. '):'Cả mã';
 const proofMsg=(t,good)=>{$('xnm').textContent=t;$('xnm').className=good?'good':''};
 function needProof(z,done){
-  proof={z,done,mine:pics,src:'',n:0};$('xnw').textContent=proofName(z);$('xni').hidden=true;$('xni').removeAttribute('src');$('xny').disabled=true;proofLock(false);proofMsg('');$('xn').showModal();$('xnt').focus();
+  proof={z,done,mine:pics,src:'',n:0};$('xnw').textContent=proofName(z);$('xni').hidden=true;$('xni').removeAttribute('src');$('xny').disabled=true;proofLock(false);proofMsg('');proofNote();$('xn').showModal();$('xnt').focus();
+}
+// Lô đã có ảnh thì chỉ cần chụp file mới
+function proofNote(){
+  const g=proof?proofs().g.filter(q=>q.l&&q.has.size&&lotsIn(proof).includes(q.l)):[];
+  $('xnp').hidden=!g.length;$('xnp').textContent=g.map(q=>`${q.name} đã có ảnh của ${q.has.size} file. Chỉ cần chụp phần mới, trang tự ghép thành một ảnh cho cả ${q.has.size+proof.z.filter(x=>lotOf(x)===q.l).length} file.`).join(' ');
 }
 const proofLock=v=>$('xnc').disabled=$('xng').disabled=v;
 $('xnc').onclick=()=>$('xncf').click();$('xng').onclick=()=>$('xngf').click();
 $('xncf').onchange=$('xngf').onchange=async e=>{
   const f=e.target.files[0],me_=proof;e.target.value='';if(!f||!me_)return;const n=++me_.n,live=()=>proof===me_&&me_.n===n;
-  me_.src='';$('xny').disabled=true;proofLock(true);let stage='img';proofMsg('Đang mở ảnh…');
+  me_.src='';me_.two=null;$('xny').disabled=true;proofLock(true);let stage='img';proofMsg('Đang mở ảnh…');
   try{
     const src=await shrink(f);if(!live())return;$('xni').src=src;$('xni').hidden=false;
     const v=await photoCanvas(f);stage='load';proofMsg('Đang mở bộ đọc chữ. Lần đầu cần tải khoảng 5 MB…');await DocChu.load();if(!live())return;
     stage='read';proofMsg('Đang tìm dòng 3D-PRINTER ở cột trái…');const r=await DocChu.sent(v);if(!live())return;
-    if(r.ok){me_.src=src;$('xny').disabled=false;proofMsg(r.by==='side'?'✓ Dòng 3D-PRINTER ở cột trái đang được chọn.':'✓ Đã thấy đường dẫn 3D-PRINTER.',1);$('xny').scrollIntoView({block:'nearest'})}
+    if(r.ok){me_.src=src;if(r.keep){const s=await shrink(f,r.keep);if(!live())return;me_.two=[s,src];me_.src=$('xni').src=s}
+      me_.say=r.by==='side'?'✓ Dòng 3D-PRINTER ở cột trái đang được chọn.':'✓ Đã thấy đường dẫn 3D-PRINTER.';$('xny').disabled=false;proofCut();$('xny').scrollIntoView({block:'nearest'})}
     else proofMsg(r.why==='side'?'Ảnh có chữ 3D-PRINTER nhưng dòng đó ở cột trái chưa sáng. Hãy mở đúng ổ 3D-PRINTER rồi chụp lại.':r.why==='other'?'Chưa thấy dòng 3D-PRINTER đang sáng ở cột trái. Hãy mở đúng ổ, chụp rõ cả cột trái rồi thử lại.':'Không thấy dòng 3D-PRINTER trong ảnh. Hãy chụp gần cột trái, thấy cả dòng đang sáng, và tránh lóa.');
   }catch(x){console.error(x);if(live())proofMsg(stage==='img'?'Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.':stage==='load'?'Chưa tải được bộ đọc chữ. Kiểm tra mạng rồi thử lại.':'Chưa đọc được ảnh, hãy chụp lại.')}
   finally{if(live())proofLock(false)}
 };
+// Ảnh đạt thì được cắt gọn; chạm vào ảnh để đổi giữa ảnh gọn và cả ảnh
+const proofCut=()=>proofMsg(proof.say+(proof.two?proof.src===proof.two[0]?' Đã cắt bớt phần thừa, chạm ảnh để giữ cả ảnh.':' Đang giữ cả ảnh, chạm ảnh để cắt gọn.':''),1);
+$('xni').onclick=()=>{const q=proof;if(!q?.src||!q.two)return;q.src=$('xni').src=q.two[+(q.src===q.two[0])];proofCut()};
 $('xny').onclick=()=>{const q=proof;if(!q?.src)return;$('xn').close();if(q.mine!==pics||!$('dlg').open)return;
-  pics[newId()]={src:q.src,fresh:true,x:proofName(q.z),z:q.z};q.done();drawPics();$('picmsg').textContent='Đã có ảnh xác nhận. Bấm Lưu để gửi.'};
+  pics[newId()]={src:q.src,fresh:true,x:proofName(q.z),z:q.z};q.done();drawPics();
+  $('picmsg').textContent=(proofs().g.filter(g=>g.parts.length>1&&lotsIn(q).includes(g.l)).map(g=>`Đã ghép vào ảnh của ${g.name}, tổng ${g.has.size} file. `).join('')||'Đã có ảnh xác nhận. ')+'Bấm Lưu để gửi.'};
 $('xno').onclick=()=>$('xn').close();$('xn').addEventListener('close',()=>proof=null);
+// ----- Ảnh xác nhận của một lô -----
+// Mỗi lần chụp lưu một phần riêng; khi hiện ra thì mọi phần của cùng một lô được ghép thành một ảnh. Nhờ vậy lần sau chỉ phải
+// chụp và gửi phần mới, và hai người xác nhận cùng lúc không đè ảnh của nhau.
+const lotOf=q=>q.slice(0,Math.max(0,q.indexOf('|'))),sizeOf=q=>q.slice(q.indexOf('|')+1),lotsIn=v=>v.z?.length?[...new Set(v.z.map(lotOf))]:['']; // '' là cả mã không chia size
+// Các file còn dấu đã truyền In ứng với size q trong ảnh; sau khi chụp, size có thể đã được ghi rõ hơn (100# thành 100#A)
+const marks=q=>{const l=L[lotOf(q)],x=sizeOf(q);return!q?$('status').value==='sent'?['']:[]:!l?[]:l.pr.has(x)?[x]:[...l.pr].filter(y=>finer(y,x)||finer(x,y))};
 // Ảnh xác nhận chỉ xóa được khi các file của nó không còn dấu Đã truyền In
-const proofUsed=v=>!!v.x&&(v.z?.length?v.z.some(q=>{const i=q.indexOf('|');return L[q.slice(0,i)]?.pr.has(q.slice(i+1))}):$('status').value==='sent');
+const proofUsed=v=>!!v.x&&(v.z?.length?v.z:['']).some(q=>marks(q).length);
+// g: các lô có ảnh; mỗi phần có on (file còn dấu) và off (size đã bỏ dấu), chụp trước đứng trên. Size được chụp lại thì tính cho phần chụp sau.
+// old: các phần không còn size nào của riêng mình vì đã được chụp lại hết.
+function proofs(){
+  const G={},used=new Set,a=Object.entries(pics).filter(([,v])=>v.x&&!v.gone).sort((p,q)=>p[0]<q[0]?1:-1); // mã ảnh mở đầu bằng giờ chụp
+  for(const[k,v]of a)for(const l of lotsIn(v)){
+    const g=G[l]||={l,name:LOTS.find(x=>x[0]===l)?.[1]||'Cả mã',raw:new Set,has:new Set,parts:[]},z=(l?v.z.filter(q=>lotOf(q)===l):['']).filter(q=>!g.raw.has(q));
+    const on=[...new Set(z.flatMap(marks))].filter(x=>!g.has.has(x)),off=z.filter(q=>!marks(q).length).map(sizeOf);z.forEach(q=>g.raw.add(q));on.forEach(x=>g.has.add(x));
+    if(on.length||off.length){g.parts.unshift({k,v,on,off});used.add(k)}}
+  return{g:[...LOTS.map(l=>l[0]),''].map(l=>G[l]).filter(g=>g?.parts.length),old:a.filter(([k])=>!used.has(k))};
+}
 // Bắt đầu làm hoặc đã truyền một phần thì mã không còn là Chưa làm
 const begin=()=>{if(st()!=='todo'&&st()!=='done')return;$('status').value='doing'};
 // Chạm size chỉ để chọn, chưa hỏi ảnh. Riêng file đã truyền In thì đang khóa, hỏi trước khi bỏ dấu.
@@ -835,33 +873,39 @@ $('kind').onclick=e=>{const b=e.target.closest('[data-k]');if(b)khoa(()=>{const 
 $('owner').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const{o,k}=b.dataset;own[k]??=new Set;own[k].has(o)?own[k].delete(o):own[k].add(o);if(k)own[''].delete(o);drawOwn();drawFiles();$('owner').querySelector(`[data-o="${CSS.escape(o)}"][data-k="${CSS.escape(k)}"]`)?.focus()};
 // Ảnh trong hộp đang mở: {mã: {src, fresh: chưa lưu, gone: sẽ xóa khi lưu}}
 const okPic=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x);
-// Chỉ ghi ✓ cho file còn dấu; file đã bỏ dấu thì nói rõ, để nhìn ảnh không hiểu lầm là đã truyền
-const capOf=v=>{const on=(v.z||[]).filter(q=>proofUsed({...v,z:[q]}));return!proofUsed(v)?'Đã bỏ dấu: '+v.x:'✓ '+(v.z?.length>on.length?proofName(on):v.x)};
-function drawPics(){
-  const a=Object.entries(pics).filter(x=>!x[1].gone);
-  $('pics').replaceChildren(...a.map(([k,v],i)=>{const d=document.createElement('div');d.dataset.p=k;
-    if(v.src){const b=document.createElement('button');b.type='button';b.className='see';const m=new Image;m.src=v.src;m.alt='Ảnh '+(i+1);b.append(m);d.append(b)}else d.append(v.bad?'Lỗi tải':'Đang tải…');
-    const x=document.createElement('button');x.type='button';x.className='x';x.setAttribute('aria-label','Bỏ ảnh '+(i+1));x.innerHTML='<span>×</span>';d.append(x);if(v.x){const c=document.createElement('span');c.className='cap';c.textContent=capOf(v);d.append(c)}return d}));
-  $('pics').hidden=!a.length;$('picbtn').hidden=a.length>=MAXPIC;showStep();
+const capOf=g=>g.has.size?`✓ ${g.name}${g.l?`: ${g.has.size} file`:''}`:'Đã bỏ dấu: '+g.name;
+// Mỗi lô một ô ảnh xác nhận, ảnh thường mỗi ảnh một ô. Chỉ dựng lại khi có ảnh thêm, bớt hoặc vừa tải xong, còn lại chỉ đổi chữ để ảnh không nháy.
+function paintPics(){
+  const a=Object.entries(pics).filter(([,v])=>!v.gone),one=a.filter(([,v])=>!v.x&&(v.src||v.bad)),load=a.some(([,v])=>!v.src&&!v.bad),{g}=proofs();
+  const sig=JSON.stringify([g.map(q=>[q.l,q.parts.map(p=>p.k)]),one.map(([k,v])=>[k,!!v.src]),load]);
+  if(sig!==paintPics.sig){paintPics.sig=sig;
+    const tile=(data,name,srcs,del)=>{const d=document.createElement('div');Object.assign(d.dataset,data);
+      if(srcs.length){const b=document.createElement('button');b.type='button';b.className='see';b.setAttribute('aria-label','Xem '+name);for(const u of srcs){const m=new Image;m.src=u;m.alt='';b.append(m)}d.append(b)}else d.append(del?'Lỗi tải':name);
+      if(del){const x=document.createElement('button');x.type='button';x.className='x';x.setAttribute('aria-label','Bỏ '+name);x.innerHTML='<span>×</span>';d.append(x)}return d};
+    $('pics').replaceChildren(...g.map(q=>{const d=tile({l:q.l},'ảnh xác nhận '+q.name,q.parts.slice(-4).map(p=>p.v.src),1),c=document.createElement('span');d.className='gh';c.className='cap';d.append(c);return d}),
+      ...one.map(([k,v],i)=>tile({p:k},'ảnh '+(i+1),v.src?[v.src]:[],1)),...load?[tile({},'Đang tải…',[])]:[])}
+  g.forEach((q,i)=>$('pics').children[i].querySelector('.cap').textContent=capOf(q));
+  $('pics').hidden=!a.length;$('picbtn').hidden=a.filter(([,v])=>!v.x).length>=MAXPIC;
 }
+const drawPics=()=>showStep();
 async function syncPics(t){
   if(!t)return;const id=t.id;
   for(const k in pics)if(!pics[k].fresh&&!t.pics[k])delete pics[k];
   const need=Object.keys(t.pics).filter(k=>!pics[k]);need.forEach(k=>pics[k]={});drawPics();if(!need.length)return;
-  const mine=pics;let got={};try{got=await store.photos(id)}catch{}
+  const mine=pics;let got={};try{got=await store.photos(id,need)}catch{}
   if(mine!==pics)return;
-  need.forEach(k=>{if(pics[k])okPic(got[k]?.d)?Object.assign(pics[k],{src:got[k].d,x:by(got[k].x),z:Array.isArray(got[k].z)?got[k].z.map(String):[]}):pics[k].bad=true});drawPics();
+  need.forEach(k=>{const v=pics[k],q=got[k];if(v)okPic(q?.d)?Object.assign(v,{src:q.d,x:by(q.x),z:Array.isArray(q.z)?q.z.map(String):[],t:+q.t||0,by:by(q.by)}):v.bad=k in got?'mat':'mang'});drawPics();proofNote();
 }
-// Thu nhỏ ảnh trước khi gửi: cạnh dài tối đa 1280px, khoảng 100 đến 300 KB.
-async function shrink(file){
+// Thu nhỏ ảnh trước khi gửi: cạnh dài tối đa 1280px, khoảng 100 đến 300 KB. cut {y0,y1}: chỉ giữ phần này của ảnh, dùng WebP nếu trình duyệt ghi được.
+async function shrink(file,cut){
   const url=URL.createObjectURL(file);
   try{
     const m=new Image;m.src=url;await m.decode();
-    let side=1280,q=.75,out='';
-    for(let i=0;i<5;i++){const z=Math.min(1,side/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');
-      c.width=Math.max(1,Math.round(m.naturalWidth*z));c.height=Math.max(1,Math.round(m.naturalHeight*z));
-      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
-      out=c.toDataURL('image/jpeg',q);if(out.length<42e4)break;q-=.1;side*=.85}
+    const W=m.naturalWidth,Y=Math.round((cut?.y0||0)*m.naturalHeight),H=Math.round((cut?.y1??1)*m.naturalHeight)-Y;let side=1280,q=.75,out='';
+    for(let i=0;i<5;i++){const z=Math.min(1,side/Math.max(W,H)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(W*z));c.height=Math.max(1,Math.round(H*z));
+      const x=c.getContext('2d');x.imageSmoothingQuality=cut?'high':'low';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,Y,W,H,0,0,c.width,c.height);
+      out=cut?c.toDataURL('image/webp',q):'';if(!/^data:image\/webp/.test(out))out=c.toDataURL('image/jpeg',q);if(out.length<(cut?24e4:42e4))break;q-=.1;side*=.85}
     if(!okPic(out))throw Error('canvas');return out;
   }finally{URL.revokeObjectURL(url)}
 }
@@ -877,7 +921,7 @@ async function addPics(input){
   const fs=[...input.files];input.value='';if(!fs.length)return;
   const mine=pics;let bad=0,over=0;busy++;$('save').disabled=true;$('picmsg').textContent='Đang xử lý ảnh…';
   for(const f of fs){
-    if(Object.values(mine).filter(v=>!v.gone).length>=MAXPIC){over++;continue}
+    if(Object.values(mine).filter(v=>!v.gone&&!v.x).length>=MAXPIC){over++;continue}
     try{const src=await shrink(f);mine[newId()]={src,fresh:true}}catch{bad++}
   }
   busy--;if(mine!==pics)return;
@@ -963,10 +1007,38 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)GhiAm.stop(
 const resetOcr=()=>{GhiAm.drop();vAdd='';$('vmsg').textContent='';$('vundo').hidden=true;readTitle.reset();readNote.reset();growNote()};
 $('cam').onclick=()=>$('camf').click();$('gal').onclick=()=>$('galf').click();
 $('camf').onchange=$('galf').onchange=e=>addPics(e.target);
-$('pics').onclick=e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)return;
-  if(e.target.closest('.x')){if(proofUsed(pics[k])){$('picmsg').textContent='Ảnh này là xác nhận đã truyền In ('+pics[k].x+'). Bỏ dấu Đã truyền In trước rồi mới xóa được.';return}if(pics[k].fresh)delete pics[k];else{pics[k].gone=true;$('picmsg').textContent='Ảnh sẽ bị xóa khi bạn bấm Lưu.'}drawPics()}
-  else if(e.target.closest('.see')){$('view').firstChild.src=pics[k].src;$('view').showModal()}};
-$('view').onclick=()=>$('view').close();
+$('pics').onclick=e=>{const d=e.target.closest('[data-p],[data-l]'),del=e.target.closest('.x'),say=m=>$('picmsg').textContent=m;if(!d||!del&&!e.target.closest('.see'))return;
+  if('l'in d.dataset){const q=proofs().g.find(g=>g.l===d.dataset.l);if(!q)return;if(!del){viewProof(q);return}
+    const bo=q.parts.filter(p=>!proofUsed(p.v));if(!bo.length){say(`Ảnh này là xác nhận đã truyền In (${q.name}${q.l?`, ${q.has.size} file`:''}). Bỏ dấu Đã truyền In trước rồi mới xóa được.`);return}
+    say(!bo.some(p=>!p.v.fresh)?'':bo.length<q.parts.length?`Phần ảnh của ${bo.flatMap(p=>p.off).join(', ')} sẽ bị bỏ khi bạn bấm Lưu.`:'Ảnh sẽ bị xóa khi bạn bấm Lưu.');for(const p of bo)if(p.v.fresh)delete pics[p.k];else p.v.gone=true;drawPics();return}
+  const k=d.dataset.p,v=pics[k];if(!del){$('view').className='';$('view').firstChild.src=v.src;$('view').showModal();return}
+  if(v.bad==='mang'){say('Ảnh này chưa tải được nên chưa xóa được. Kiểm tra mạng rồi mở lại mã này.');return}
+  if(v.fresh)delete pics[k];else{v.gone=true;say('Ảnh sẽ bị xóa khi bạn bấm Lưu.')}drawPics()};
+let xemN=0,xemU='';
+$('view').addEventListener('close',()=>{xemN++;$('view').firstChild.removeAttribute('src');URL.revokeObjectURL(xemU)});
+async function viewProof(q){const v=$('view'),n=++xemN;v.className='dai';v.lastChild.textContent='Đang ghép ảnh…';v.showModal();v.scrollTop=0;
+  try{const b=await ghep(q);if(n===xemN)v.firstChild.src=xemU=URL.createObjectURL(b)}catch(e){console.error(e);if(n===xemN)v.lastChild.textContent='Chưa ghép được ảnh, hãy thử lại.'}}
+// Ghép các phần của một lô thành một ảnh JPG: tên mã, tổng số file, rồi từng phần kèm size, giờ và người chụp.
+async function ghep(q){
+  const ims=await Promise.all(q.parts.map(p=>new Promise(ok=>{const m=new Image;m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=p.v.src})));
+  const c=document.createElement('canvas'),x=c.getContext('2d'),font=getComputedStyle(document.body).fontFamily,name=$('title').value.trim();
+  try{await Promise.all([400,600].map(w=>document.fonts.load(`${w} 16px ${font}`,name)))}catch{}
+  const paint=(W,on)=>{const u=W/360,w=W-24*u;let y=8*u; // u là 1px khi xem trên điện thoại rộng 360px
+    const text=(t,z,b,color)=>{x.font=`${b} ${z*u}px ${font}`;const ls=[''];
+      for(let a of t.split(' ')){while(a.length>1&&x.measureText(a).width>w){let n=a.length;while(n>1&&x.measureText(a.slice(0,n)).width>w)n--;ls.push(a.slice(0,n));a=a.slice(n)}
+        const l=ls.at(-1),v=l?l+' '+a:a;if(l&&x.measureText(v).width>w)ls.push(a);else ls[ls.length-1]=v}
+      for(const l of ls)if(l){if(on){x.fillStyle=color;x.fillText(l,12*u,y+z*u)}y+=z*1.34*u}};
+    text(name,17,600,'#fff');text(q.has.size?`✓ ${q.name}${q.l?`: ${q.has.size} file`:''} đã truyền In`:`${q.name}: đã bỏ dấu truyền In`,15.5,600,q.has.size?'#4ade80':'#fbbf24');
+    q.parts.forEach((p,i)=>{const m=ims[i],h=m?W*m.naturalHeight/m.naturalWidth:0;y+=12*u;if(q.l&&p.on.length)text(grp(sizeList(p.on.join(','))),15,600,'#fff');if(q.l&&p.off.length)text('Đã bỏ dấu: '+p.off.join(', '),14,400,'#fbbf24');
+      text(p.v.fresh?'Vừa chụp, chưa lưu':[p.v.t&&when(p.v.t),p.v.by].filter(Boolean).join(' · ')||'Không rõ giờ',13,400,'#c4c4c4');y+=6*u;if(!m)text('Không mở được phần ảnh này.',14,400,'#fbbf24');else if(on){x.globalAlpha=p.on.length?1:.45;x.drawImage(m,0,y,W,h);x.globalAlpha=1}y+=h});
+    return Math.ceil(y)};
+  let W=Math.max(960,...ims.map(m=>Math.min(1280,m?.naturalWidth||0))),H=paint(W);const z=Math.min(1,Math.sqrt(15e6/W/H),16e3/H);if(z<1){W=Math.floor(W*z);H=paint(W)} // iPhone chỉ vẽ được khoảng 16 triệu điểm ảnh
+  c.width=W;c.height=H;x.fillStyle='#101010';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';paint(W,1);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));c.width=c.height=0;if(!b)throw Error('canvas');return b;
+}
+// Ảnh ghép: chạm để phóng to đúng chỗ đó, chạm lần nữa thì thu lại. Ảnh thường: chạm thì đóng.
+$('view').onclick=e=>{const v=$('view'),m=v.firstChild;if(e.target!==m||!v.classList.contains('dai')){v.close();return}
+  const a=m.getBoundingClientRect(),fx=(e.clientX-a.left)/a.width,fy=(e.clientY-a.top)/a.height;v.classList.toggle('to');const b=m.getBoundingClientRect();v.scrollBy(b.left+fx*b.width-e.clientX,b.top+fy*b.height-e.clientY)};
 // Gõ Telex ngay trong trang: đổi từng từ khi bấm dấu cách, dấu câu hoặc xuống dòng. Lựa chọn nhớ theo từng máy.
 let telex=false;try{telex=localStorage.getItem('td_telex')==='1'}catch{}
 const showTelex=()=>{$('telex').checked=telex;$('telexh').hidden=!telex};showTelex();
@@ -985,8 +1057,11 @@ $('f').onsubmit=async e=>{
   if(busy)return;const z0=pending(); // chọn size rồi mà quên bấm Đã truyền In thì hỏi, để không ai tưởng là đã ghi
   if(z0.length){unlock('Chưa có ảnh xác nhận',proofName(z0),(z0.length>1?'Các size này':'Size này')+' mới được chọn, trang chưa tính là đã truyền In.','Chỉ lưu',()=>{for(const l of Object.values(L))l.ch.clear();showStep();$('save').click()},'Chụp ảnh',()=>markSent(z0,()=>setTimeout(()=>$('save').click())));return}
   const now=Date.now(),id=edit,off=Object.fromEntries([...flips].filter(i=>base?.log[i]).map(i=>[i,{...base.log[i],h:null,ok:okd(base.log[i])?null:{t:now,by:$('me').value}}])),old=same(v),mine=pics,ph={},pm={};let added=0,ch=false;
-  for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now,...(x.x?{x:x.x,z:x.z,by:$('me').value}:{})};pm[k]=1;added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
-  $('save').disabled=true;$('save').textContent='Đang lưu…';let w,said='Đã lưu';
+  const P=proofs(),lo=x=>x.x?lotsIn(x).map(l=>l||'ca').join(','):1;if(Object.values(mine).some(x=>x.fresh&&x.x))for(const[k,x]of P.old)if(x.fresh)delete mine[k];else x.gone=true; // size được chụp lại: phần ảnh mới thay phần cũ
+  for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now,...(x.x?{x:x.x,z:x.z,by:$('me').value}:{})};pm[k]=lo(x);added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
+  if(ch)for(const k in mine)if(!(k in pm)&&mine[k].x&&base?.pics[k]===1)pm[k]=lo(mine[k]); // ảnh chụp trước khi có cách ghép
+  const gop=P.g.filter(g=>g.parts.length>1&&g.has.size&&g.parts.some(p=>p.v.fresh)).map(g=>`${g.name} ${g.has.size} file`);
+  $('save').disabled=true;$('save').textContent='Đang lưu…';let w,said='Đã lưu'+(gop.length?`. Ảnh đã ghép: ${gop.join(', ')}`:'');
   me=$('me').value;try{localStorage.setItem('td_me',me)}catch{}
   try{
     if(id){const d={};FIELDS.forEach(k=>{if(v[k]!==base[k])d[k]=v[k]});
@@ -1013,7 +1088,7 @@ $('del').onclick=async e=>{
   const t=tasks.find(x=>x.id===edit);if(!t){close();return}const n=files(t)?.n||0;
   if((n||t.sent)&&!e?.go){unlock('Mã có file đã truyền In',t.title,(n?`${n} file đã truyền In`:'Dấu Đã truyền In')+' và ảnh xác nhận sẽ mất theo.','Xóa mã này',()=>$('del').onclick({go:1}));return}
   const id=t.id,body=t.src;$('del').disabled=true;
-  try{const ph=npic(t)?await store.photos(id):null;await store.del(id);close();toast('Đã xóa việc',()=>store.set(id,body,ph).catch(fail))}catch(x){fail(x)}$('del').disabled=false;
+  try{const ks=Object.keys(t.pics),ph=ks.length?await store.photos(id,ks):null;if(!demo&&ks.some(k=>!(k in ph)))throw Error('slow');await store.del(id);close();toast('Đã xóa việc',()=>store.set(id,body,ph).catch(fail))}catch(x){fail(x)}$('del').disabled=false;
 };
 function remote(){ // có người khác sửa đúng việc đang mở
   if(edit==='')dupe();if(!edit||!base)return;const t=tasks.find(x=>x.id===edit);
