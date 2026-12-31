@@ -32,3 +32,5 @@ Tiến độ %: trang tự tính (`pctOf`), không kéo tay. Mỗi file: chưa b
 Xác nhận đã truyền In: mọi chỗ bấm "Đã truyền In" đi qua `needProof`, phải có ảnh chụp mà `DocChu.sent` đọc thấy thư mục đang mở nằm trong ổ 3D-PRINTER (trước hết là dòng 3D-PRINTER đang tô sáng ở cột trái, không thấy thì xem thanh đường dẫn) thì nút Xác nhận mới bấm được. Ảnh lưu trong `photos/<mã>/<ảnh>` kèm `x` (tên file) và `z` (lô|size). Kiểm tra chạy trên điện thoại, không phải ở máy chủ.
 
 Khóa file đã truyền In: mọi thao tác trong hộp chạy qua `khoa()`; thao tác nào làm mất dấu đã truyền In, hoặc làm một lô đã truyền đủ bị thiếu, thì được trả lại và hỏi trước (`#mo`). Mở lại mã đã truyền In từ danh sách và xóa mã có file đã truyền cũng hỏi. Khóa chỉ để tránh chạm nhầm, không phải phân quyền.
+
+Ghi âm cho ghi chú: `ghi-am.js` dùng bộ nhận giọng nói của trình duyệt (`vi-VN`; Chrome gửi tiếng nói tới Google để đổi thành chữ, trang không lưu âm thanh). `GhiAm.fix` sửa size, #, RS, EVA và tên mã đang có trên trang. Trình duyệt không hỗ trợ (ví dụ Firefox) thì ẩn nút. Đổi `ghi-am.js` thì tăng `?v=` trong index.html.
