@@ -253,7 +253,7 @@ body:has(:is(#info,#xep)[open])>:is(header,main,#tuyet){filter:blur(16px) satura
 <dialog id="info" aria-labelledby="it"><div class="top"><div><h2 id="it" tabindex="-1"></h2><button id="icopy">Sao chép</button><button id="iclose" aria-label="Đóng">×</button></div><div class="chips" id="itabs" role="group" aria-label="Chọn mục"></div></div><div id="ibody"></div></dialog>
 <dialog id="xep" aria-labelledby="xt"><div class="top"><h2 id="xt" tabindex="-1">Kéo để sắp xếp</h2><button id="xclose">Xong</button></div><p>Trên cùng làm trước. Thả tay là lưu.</p><div id="xl"></div></dialog>
 <dialog id="xn" aria-labelledby="xnt"><h2 id="xnt" tabindex="-1">Xác nhận đã truyền In</h2><b id="xnw"></b>
-<p>Chụp màn hình máy tính, thấy rõ thanh đường dẫn có <b>3D-PRINTER</b>.</p><img id="xni" alt="Ảnh vừa chụp" hidden><p id="xnm" role="status"></p>
+<p>Chụp màn hình máy tính, thấy rõ dòng <b>3D-PRINTER</b> đang sáng ở cột trái.</p><img id="xni" alt="Ảnh vừa chụp" hidden><p id="xnm" role="status"></p>
 <div class="pick"><button type="button" id="xnc">Chụp ảnh</button><button type="button" id="xng">Chọn ảnh có sẵn</button></div>
 <div class="xnb"><button type="button" id="xno">Hủy</button><button type="button" id="xny" disabled>Xác nhận</button></div>
 <input id="xncf" type="file" accept="image/*" capture="environment" hidden><input id="xngf" type="file" accept="image/*" hidden></dialog>
@@ -261,7 +261,7 @@ body:has(:is(#info,#xep)[open])>:is(header,main,#tuyet){filter:blur(16px) satura
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="doc-chu.js?v=20261231"></script>
+<script src="doc-chu.js?v=20261231b"></script>
 <script src="go-dau.js?v=1"></script>
 <script src="bao.js?v=3"></script>
 <script>
@@ -677,9 +677,9 @@ $('xncf').onchange=$('xngf').onchange=async e=>{
   try{
     const src=await shrink(f);if(!live())return;$('xni').src=src;$('xni').hidden=false;
     const v=await photoCanvas(f);stage='load';proofMsg('Đang mở bộ đọc chữ. Lần đầu cần tải khoảng 5 MB…');await DocChu.load();if(!live())return;
-    stage='read';proofMsg('Đang tìm đường dẫn 3D-PRINTER trong ảnh…');const r=await DocChu.sent(v);if(!live())return;
-    if(r.ok){me_.src=src;$('xny').disabled=false;proofMsg('✓ Đã thấy đường dẫn 3D-PRINTER.',1);$('xny').scrollIntoView({block:'nearest'})}
-    else proofMsg(r.why==='side'?'Ảnh có chữ 3D-PRINTER nhưng chưa thấy thư mục đang mở nằm trong ổ đó. Hãy mở đúng thư mục trong 3D-PRINTER rồi chụp lại.':r.why==='other'?'Đường dẫn trong ảnh không phải 3D-PRINTER. Hãy mở đúng thư mục rồi chụp lại.':'Không thấy đường dẫn 3D-PRINTER trong ảnh. Hãy chụp gần thanh đường dẫn phía trên cửa sổ, giữ thẳng máy và tránh lóa.');
+    stage='read';proofMsg('Đang tìm dòng 3D-PRINTER ở cột trái…');const r=await DocChu.sent(v);if(!live())return;
+    if(r.ok){me_.src=src;$('xny').disabled=false;proofMsg(r.by==='side'?'✓ Dòng 3D-PRINTER ở cột trái đang được chọn.':'✓ Đã thấy đường dẫn 3D-PRINTER.',1);$('xny').scrollIntoView({block:'nearest'})}
+    else proofMsg(r.why==='side'?'Ảnh có chữ 3D-PRINTER nhưng dòng đó ở cột trái chưa sáng. Hãy mở đúng ổ 3D-PRINTER rồi chụp lại.':r.why==='other'?'Chưa thấy dòng 3D-PRINTER đang sáng ở cột trái. Hãy mở đúng ổ, chụp rõ cả cột trái rồi thử lại.':'Không thấy dòng 3D-PRINTER trong ảnh. Hãy chụp gần cột trái, thấy cả dòng đang sáng, và tránh lóa.');
   }catch(x){console.error(x);if(live())proofMsg(stage==='img'?'Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.':stage==='load'?'Chưa tải được bộ đọc chữ. Kiểm tra mạng rồi thử lại.':'Chưa đọc được ảnh, hãy chụp lại.')}
   finally{if(live())proofLock(false)}
 };

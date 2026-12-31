@@ -241,17 +241,37 @@ function inPath(rest){ // còn thư mục con ở sau tên ổ, và không phả
   const q=rest.match(/[›>»]/g)?.length||0,tail=rest.replace(/^[^\s]*\s*/,'').replace(/^[\W_]*\S*[)}\]]\S*\s*/,'');
   return q>=2||letters(tail)>=6;
 }
+// Dòng 3D-PRINTER ở cột trái: dòng ngắn nên chấp nhận mất hoặc đọc sai số 3, và mất cả "3D" khi mép ảnh cắt ngang chữ (edge).
+function isPrinterRow(q,edge){
+  if(q.when||q.cut||DAY.test(q.text))return false;const u=q.text.toUpperCase();
+  for(let i=0;i<=Math.min(8,u.length-6);i++)for(const n of[7,6,8]){const w=u.slice(i,i+n);if(w.length<n||/[^A-Z0-9|!]/.test(w)||far(w,PRN)>1)continue;
+    const pre=u.slice(0,i);if(/[DO0BĐ][-–—_.~ ]{0,3}$/.test(pre)||(edge&&!letters(pre)))return true}
+  return false;
+}
+// Dải có thật sự được tô nền khác với dòng ngay trên và ngay dưới không, hay chỉ là một dòng chữ bình thường.
+function lit(g,w,h,b){
+  const S=8,x0=Math.round(b.x0),n=(b.x1-b.x0)/S,dif=[[],[]];
+  // màu nền của một ô: phía đối diện với màu chữ
+  const cell=(s,c)=>{const v=[];for(let x=Math.round(x0+s*n);x<x0+(s+1)*n&&x<w;x++){const m=b.y+b.k*x+c*b.h;for(let y=Math.round(m-b.h*.3);y<=m+b.h*.3;y++)if(y>=0&&y<h)v.push(g[y*w+x])}
+    return v.length?v.sort((p,q)=>p-q):null},at=(v,q)=>v[Math.min(v.length-1,Math.floor(v.length*q))];
+  for(let s=0;s<S;s++){const v=cell(s,0),u=cell(s,-1.12),d=cell(s,1.12);if(!v||!u||!d)continue;
+    const all=[...v,...u,...d].sort((p,q)=>p-q),q=at(all,.95)-at(all,.5)>at(all,.5)-at(all,.05)?.25:.75;dif[0].push(at(v,q)-at(u,q));dif[1].push(at(v,q)-at(d,q))}
+  const[u,d]=dif.map(a=>a.sort((p,q)=>p-q)[a.length>>1]||0);return u*d>0?Math.min(Math.abs(u),Math.abs(d)):0;
+}
 async function sentPath(img){
   const w=await load();let side=false,other='';
-  const look=async z=>{await w.setParameters({tessedit_pageseg_mode:'11'});
-    for(const l of linesOf((await w.recognize(even(img,null,z),{},{blocks:true})).data)){const t=l.words.map(q=>q.text).join(' '),a=afterPrinter(t);
+  const{g,w:W,h}=gray(img,W0),big=Math.max(h,1400)*.055,bands=findBands(g,W,h,big/h).sort((a,b)=>b.score-a.score);
+  // cột trái trước: dòng ổ đĩa đang được tô sáng
+  for(const b of bands.filter(b=>b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6&&lit(g,W,h,b)>=6).slice(0,12)){
+    const q=await row(img,b);if(q&&isPrinterRow(q,b.x0<=30))return{ok:1,by:'side',text:q.text}}
+  // rồi đến thanh đường dẫn; ảnh chụp nghiêng thì xoay thẳng theo các dải vừa tìm được
+  const ks=bands.filter(b=>b.n>=11).slice(0,5).map(b=>b.k).sort((a,b)=>a-b),k=ks[ks.length>>1]||0;let pic=img;
+  if(Math.abs(k)>.012){const[c,x]=canvas(img.width,img.height);x.translate(c.width/2,c.height/2);x.rotate(-Math.atan(k));x.drawImage(img,-c.width/2,-c.height/2);pic=c}
+  const look=async(im,z)=>{await w.setParameters({tessedit_pageseg_mode:'11'});
+    for(const l of linesOf((await w.recognize(even(im,null,z),{},{blocks:true})).data)){const t=l.words.map(q=>q.text).join(' '),a=afterPrinter(t);
       if(a!==null){if(inPath(a))return t;side=true}else if((t.match(/[›>»]/g)||[]).length>=2&&letters(t)>=8&&l.confidence>45)other||=t}
     return''};
-  let t=await look(1600);if(t)return{ok:1,by:'path',text:t};
-  const{g,w:W,h}=gray(img,W0),big=Math.max(h,1400)*.055;
-  for(const b of findBands(g,W,h,big/h).filter(b=>b.n>=6&&b.n<=24&&b.h>=8&&b.h<=big*.5&&b.ink>.04&&b.ink<.6).sort((a,b)=>b.score-a.score).slice(0,10)){
-    const q=await row(img,b);if(q&&afterPrinter(q.text)!==null)return{ok:1,by:'side',text:q.text}}
-  t=await look(2400);if(t)return{ok:1,by:'path',text:t};
+  for(const[im,z]of[[pic,1600],[pic,2400],...pic!==img?[[img,1600]]:[]]){const t=await look(im,z);if(t)return{ok:1,by:'path',text:t}}
   return{ok:0,why:side?'side':other?'other':'none',text:other};
 }
 window.DocChu={sent:serial(async img=>{await load();return sentPath(img)}),picked:serial(picked),
