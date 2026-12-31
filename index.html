@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f4f4f4);--soft:light-dark(#595959,#a8a8a8);--line:light-dark(#d9d9d9,#333);--track:light-dark(#e6e6e6,#2b2b2b);--field:light-dark(#b8f5d0,#0c2417);--fink:light-dark(#000,#b8f5d0);--bar:light-dark(#000,#b8f5d0);--btn:light-dark(#000,#b8f5d0);--btnink:light-dark(#fff,#000);--ok:light-dark(#0f6d34,#4ade80);--okink:light-dark(#fff,#000)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f4f4f4);--soft:light-dark(#595959,#a8a8a8);--line:light-dark(#d9d9d9,#333);--track:light-dark(#e6e6e6,#2b2b2b);--field:light-dark(#b8f5d0,#0c2417);--fink:light-dark(#000,#b8f5d0);--bar:light-dark(#000,#b8f5d0);--btn:light-dark(#000,#b8f5d0);--btnink:light-dark(#fff,#000);--pick:light-dark(#b8f5d0,#374a3e);--ok:light-dark(#0f6d34,#4ade80);--okink:light-dark(#fff,#000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -105,9 +105,13 @@ main{padding-bottom:64px}
 #notes{display:grid;gap:8px}#notes[hidden]{display:none}#notes h3{margin:0;font-size:16.5px;font-weight:500}#notes>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-left:3px solid var(--line);padding-left:10px}#notes p{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.4}#notes .okd{border-color:var(--ok)}#notes button{padding:0 12px;white-space:nowrap}#notes [aria-pressed=true]{color:var(--ok);border-color:var(--ok);font-weight:600}.rn .ok{display:inline}.rn b+span+b{margin-top:6px}.rn i{display:block;font-style:normal;margin-top:6px;opacity:.75}.pn{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.rn{flex:0 1 auto;max-width:80%;min-height:0;padding:5px 10px;text-align:left;line-height:1.35;margin-bottom:4px}.rn b{display:block}.rn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
 #lots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#lots button{padding:6px 4px;line-height:1.25;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}#lots b,#lots span{display:block}#lots span{font-size:14.3px}#lots [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #lot{border:1px solid var(--ink);border-radius:0 0 8px 8px;padding:10px;display:grid;gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#abc{border:1px solid var(--line);border-radius:8px}#abc[hidden]{display:none}#abc summary{padding:11px 10px;cursor:pointer;line-height:1.4}#abcs{max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;display:grid;gap:6px}#abcs div{display:grid;grid-template-columns:minmax(58px,auto) repeat(4,minmax(0,1fr));gap:6px;align-items:center}#abcs button{padding:0;min-height:44px}#abcs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#tach{border:1px solid var(--ink);border-radius:8px;padding:10px;display:grid;gap:8px}#tach[hidden]{display:none}#tachs{max-height:264px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px}#tachs div{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:6px;align-items:center}#tachs span{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}#tachs button{padding:0 4px;min-height:44px}#tachs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#prs .kh{flex-basis:100%;margin-bottom:-4px}.ow{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.ow:first-child{border:0;padding-top:0}.row .kw{display:block;line-height:1.45}#prs:empty,#fsum:empty,#fall:empty{display:none}#fall{margin-top:8px}
-.row .lots{grid-column:2/-1;grid-row:2;border:0;border-radius:3px;padding:2px 0 6px;min-height:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;line-height:1.4}.lots span span{display:block}.ok{color:var(--ok)}.lx{display:block}.ct b.ok,.lx b.ok{font-weight:600}#lotst{display:grid;grid-template-columns:2fr 3fr;gap:8px}#lotst button{padding:0 6px;white-space:nowrap}#lotst [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#lotst [data-s="1"][aria-pressed=true]{border-color:var(--ok);background:var(--ok);color:var(--okink)}
+.row .lots{grid-column:2/-1;grid-row:2;border:0;border-radius:3px;padding:2px 0 6px;min-height:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;line-height:1.4}.lots span span{display:block}.ok{color:var(--ok)}.lx{display:block}.ct b.ok,.lx b.ok{font-weight:600}#lotst{display:grid;grid-template-columns:2fr 3fr;gap:8px;position:sticky;top:0;z-index:1;background:var(--bg);margin:-6px -4px;padding:6px 4px}#lotst[hidden]{display:none}#lotst button{padding:0 6px;white-space:nowrap}#lotst [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#lotst [data-s="1"][aria-pressed=true]{border-color:var(--ok);background:var(--ok);color:var(--okink)}
 .tb{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tb th,.tb td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.tb th:first-child{text-align:left}.tb thead th{color:var(--soft);font-size:13.5px;vertical-align:bottom}.tb tbody th,.tb .sum td,.tb .ok{font-weight:600}#ftot{margin:10px 0 22px;max-width:560px}
-#prs [aria-pressed=true]:before{content:"✓ ";font-weight:700;color:light-dark(#4ade80,#15803d)}
+#prs .da{background:var(--ink);color:var(--bg);border-color:var(--ink)}#prs .da:before{content:"✓ ";font-weight:700;color:light-dark(#4ade80,#15803d)}
+/* Size đang được chọn: viền và nền theo màu nhấn của mùa, khác hẳn size đã truyền (nền đặc, dấu tick, ổ khóa) */
+#prs [aria-pressed=true]{background:var(--pick);color:var(--ink);border-color:var(--bar);box-shadow:0 0 0 1px var(--bar)}#prs [data-all]{border-style:dashed}@media(hover:none){#prs button:not([aria-pressed=true],.da):hover{border-color:var(--line)}}
+#lotst .go{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:600}
+#prl.nhac{background:var(--pick);box-shadow:0 0 0 4px var(--pick);border-radius:2px}.nhac button:not(.da){animation:nhac .45s 2}@keyframes nhac{50%{border-color:var(--bar);box-shadow:0 0 0 3px var(--bar)}}
 #pbar{border:1px solid var(--ink);border-radius:8px;padding:12px;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pbar p{flex:1 1 260px;margin:0}#pbar #pwhy{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
 #pset[hidden]{display:none}#pset{border-top:1px solid var(--line);margin-top:32px;padding-block:20px 40px;display:grid;gap:10px}#pset p{margin:0}
 #sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:226px;overflow-y:auto;overscroll-behavior:contain;padding:3px}#sizes button{padding:0;min-height:44px}#sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -154,7 +158,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
 :root{--gl:light-dark(#ffffff80,#ffffff14);--gl2:light-dark(#ffffffd1,#ffffff17);--gp:light-dark(#ffffff9e,#ffffff17);--hot:light-dark(#ffb36bb3,#ff7a3d5c);--gv:light-dark(#fff,#ffffff2b);--rim:linear-gradient(145deg,light-dark(#fff,#ffffffa6),light-dark(#ffffff59,#ffffff1f) 30%,light-dark(#0000001f,#ffffff0d) 62%,light-dark(#fff,#ffffff70));--edge:inset 0 1px 1px light-dark(#fff,#ffffff38),inset 0 -1px 1px light-dark(#ffffff80,#ffffff14),0 1px 3px light-dark(#0000001f,#0000004d);
 --m1:light-dark(#35c98166,#1fae6a73);--m2:light-dark(#5ab8ff59,#2f7fd666);--m3:light-dark(#ffb84d59,#e0683c5c)}
 :root[data-mua=noel]{--m2:light-dark(#ff6b6b4d,#d8343c70);--m3:light-dark(#ffd34d66,#d99a2e5c)}
-:root[data-mua=tet]{--m1:light-dark(#ff8a5c73,#e0402f80);--m2:light-dark(#ffcf3380,#d99a2e6b);--m3:light-dark(#ff9db566,#c2185b66)}
+:root[data-mua=tet]{--pick:light-dark(#f0c6c8,#4d4120);--m1:light-dark(#ff8a5c73,#e0402f80);--m2:light-dark(#ffcf3380,#d99a2e6b);--m3:light-dark(#ff9db566,#c2185b66)}
 /* Tết, nền sáng: khung số liệu nằm trên nền đỏ và chữ vàng, nên dùng kính đỏ sẫm, viền và ánh sáng như ở nền tối */
 @media(prefers-color-scheme:light){:root[data-mua=tet] #facts{--gp:#ffffff1c;--hot:#f04a0a47;--gv:#ffffff2b;--rim:linear-gradient(145deg,#ffffffa6,#ffffff1f 30%,#ffffff0d 62%,#ffffff70);--edge:inset 0 1px 1px #ffffff38,inset 0 -1px 1px #ffffff14,0 1px 3px #0000004d;background:radial-gradient(circle at 104% 14%,#98420ccc,transparent 58%),radial-gradient(circle at 100% 104%,#b01646cc,transparent 56%),radial-gradient(circle at 0% 100%,#b01a22b3,transparent 50%),#6a0a14b3}}
 #big{background-image:radial-gradient(circle at 96% 8%,var(--m2),transparent 46%),radial-gradient(circle at 58% 104%,var(--m1),transparent 52%),radial-gradient(circle at 104% 88%,var(--m3),transparent 44%)}
@@ -183,7 +187,7 @@ body:has(:is(#info,#xep)[open])>:is(header,main,#tuyet){filter:blur(16px) satura
 @media(prefers-reduced-transparency:reduce){:is(#info,#xep){background:var(--bg)}}
 @media(max-width:760px){#big{gap:4px 10px;padding-right:10px!important}#big>p{font-size:15px}#pct{font-size:73px}#pct.full{font-size:52px}
 #facts{grid-template-columns:auto auto;gap:5px 7px!important;padding:7px;border-radius:26px;justify-content:stretch}#facts button{display:grid;min-height:32px;padding:0 12px 0 10px;font-size:14px}#facts button span{text-decoration:none}#facts b{font-size:19px}}
-@media(max-width:345px){#pct{font-size:58px}#pct.full{font-size:42px}#facts b{font-size:16px}#facts button{padding:0 9px 0 7px;font-size:13px}}
+@media(max-width:345px){#lotst{grid-template-columns:auto 1fr}#lotst button{font-size:15px}#pct{font-size:58px}#pct.full{font-size:42px}#facts b{font-size:16px}#facts button{padding:0 9px 0 7px;font-size:13px}}
 @media(prefers-reduced-motion:no-preference){:is(#info,#xep)[open]{animation:kinh .32s cubic-bezier(.2,1.2,.35,1)}:is(#info,#xep)[open]::backdrop{animation:mo .25s}@keyframes kinh{from{transform:translateY(40px) scale(.93)}}@keyframes mo{from{opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Riêng iPhone, iPad: giữ cỡ chữ khi xoay ngang, chừa chỗ cho vạch vuốt ở đáy màn hình */
@@ -641,7 +645,7 @@ const showPct=()=>{const v=val();$('pv').textContent=v.progress+'%';$('pi').styl
 for(const k of['input','change','click'])$('f').addEventListener(k,()=>queueMicrotask(()=>{if($('dlg').open)showPct()}));
 let stOld='todo';
 const showStep=()=>{stOld=$('status').value;for(const d of $('pics').children){const v=pics[d.dataset.p],c=d.querySelector('.cap');if(v&&c)c.textContent=capOf(v)}const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':base&&notes(base).length?'Ghi thêm ghi chú mới':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
-// Mỗi lô trong hộp đang mở: sz là size đã chọn, pr là size đã truyền In. cur là lô đang xem.
+// Mỗi lô trong hộp đang mở: sz là size đã chọn, pr là size đã truyền In, ch là size đang chạm chọn để đánh dấu (chưa ghi gì). cur là lô đang xem.
 let L={},cur='mau',tapped=false,sz=new Set,pr=new Set;
 function formLots(){
   const o={},some=Object.values(L).some(l=>l.sz.size||l.total);
@@ -649,20 +653,23 @@ function formLots(){
   return o;
 }
 function setLots(v,k){
-  L=Object.fromEntries(LOTS.filter(l=>l[0]!=='khac'||v.khac).map(l=>{const x=v[l[0]]||NOLOT;return[l[0],{sz:new Set(x.size),pr:new Set(x.done),total:x.total,on:x.on}]}));
+  L=Object.fromEntries(LOTS.filter(l=>l[0]!=='khac'||v.khac).map(l=>{const x=v[l[0]]||NOLOT;return[l[0],{sz:new Set(x.size),pr:new Set(x.done),ch:new Set(k?L[l[0]]?.ch:[]),total:x.total,on:x.on}]}));
   const has=LOTS.map(l=>l[0]).filter(x=>v[x]);cur=k&&L[k]?k:has.find(x=>lotFile(v[x]).rest)||has[0]||'mau';
   sz=L[cur].sz;pr=L[cur].pr;putTotal(L[cur].total);drawSizes();drawAbc(1);
 }
 const toLot=k=>{typed();setLots(formLots(),k);tapped=true;showStep();dupe()};
 $('lots').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;toLot(k);$('lots').querySelector(`[data-l=${k}]`).focus()};
 const putTotal=v=>{$('total').innerHTML='<option value="0">Theo số size</option>'+[...new Set([...Array.from({length:30},(_,i)=>i+1),...(v?[v]:[])])].map(x=>`<option value="${x}">${x} file</option>`).join('');$('total').value=v||0};
+// Size đang chạm chọn của một lô, và của mọi lô (dạng lô|size)
+const picked=k=>sizeList([...L[k].sz].filter(x=>L[k].ch.has(x)&&!L[k].pr.has(x)).join(',')),pending=()=>Object.keys(L).flatMap(k=>picked(k).map(x=>k+'|'+x));
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function drawFiles(){
   const v=val(),all=files(v),l=v.lots[cur],f=l&&lotFile(l,v.status),a=l?l.size:[],nm=LOTS.find(x=>x[0]===cur)[1];
   $('lots').innerHTML=LOTS.filter(x=>L[x[0]]).map(([k,n])=>{const x=v.lots[k]&&lotFile(v.lots[k]);return`<button type="button" data-l="${k}" aria-pressed="${k===cur}"><b>${n}</b><span>${x?.all?`${x.rest?'':'✓ '}${x.n}/${x.all} file`:x?'Đã chọn':'Chưa có'}</span></button>`}).join('');
-  const zb=x=>{const p=part(x);return`<button type="button" data-z="${esc(x)}" aria-label="${esc(x)}${pr.has(x)?', đã truyền In, đang khóa':''}" aria-pressed="${pr.has(x)}">${esc(lab('',p.b,p.l))}${pr.has(x)?LOCK:''}</button>`},gs=byKind(a);
-  $('prs').innerHTML=gs.some(g=>g[0])?gs.map(([k,z])=>`<span class="kh"><b>${esc(k||'Chưa chia loại')}</b>${k&&v.who[k]?': '+esc(v.who[k]):''}</span>${z.length>1?`<button type="button" data-all="${esc(k)}" aria-pressed="${z.every(x=>pr.has(x))}">Tất cả</button>`:''}${z.map(zb).join('')}`).join(''):a.map(zb).join('');
-  $('prl').textContent=a.length?`${many(a)} của ${nm} đang ở bước nào? Chạm từng ${a.some(x=>part(x).l)?'file':'size'} nếu chỉ xong một phần.${pr.size?' File có ổ khóa là đã truyền In.':''}`:`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
+  const{ch}=L[cur],zb=x=>{const p=part(x),t=esc(lab('',p.b,p.l));return pr.has(x)?`<button type="button" data-z="${esc(x)}" class="da" aria-label="${esc(x)}, đã truyền In, đang khóa">${t}${LOCK}</button>`:`<button type="button" data-z="${esc(x)}" aria-label="${esc(x)}" aria-pressed="${ch.has(x)}">${t}</button>`},gs=byKind(a),kh=gs.some(g=>g[0]);
+  $('prs').innerHTML=gs.map(([k,z])=>{const r=z.filter(x=>!pr.has(x));return(kh?`<span class="kh"><b>${esc(k||'Chưa chia loại')}</b>${k&&v.who[k]?': '+esc(v.who[k]):''}</span>`:'')+(r.length>1?`<button type="button" data-all="${esc(k)}" aria-pressed="${r.every(x=>ch.has(x))}">Chọn cả ${r.length} file</button>`:'')+z.map(zb).join('')}).join('');
+  const rest=a.filter(x=>!pr.has(x)).length,fz=a.some(x=>part(x).l)?'file':'size',n=picked(cur).length,go=$('lotst').lastChild;go.textContent='✓ Đã truyền In'+(n?` (${n})`:'');go.classList.toggle('go',n>0);for(const k of['prl','prs'])$(k).classList.remove('nhac');
+  $('prl').textContent=a.length?[rest&&(rest>1?`Chọn ${fz}, rồi bấm`:'Bấm')+' Đã truyền In để chụp ảnh xác nhận.',pr.size&&'Ổ khóa là đã truyền.'].filter(Boolean).join(' '):`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
   $('lotst').hidden=!a.length;$('lotst').firstChild.setAttribute('aria-pressed',!!f&&!f.n&&f.doing>0);$('lotst').lastChild.setAttribute('aria-pressed',!!f&&f.n>0&&f.n===a.length);
   $('fsum').innerHTML=f?.all?`${nm}: <span${f.n?' class="ok"':''}>${f.n?'✓ ':''}đã truyền In ${f.n}/${f.all} file</span>, đang làm ${f.doing}, còn lại ${f.left}${f.pick?f.s==='done'?' (chờ truyền In)':' (chưa bắt đầu)':''}.`:'';
   // Còn file chưa truyền thì chưa chọn được Đã truyền In cho cả mã; đủ các lô thì trạng thái tự chuyển
@@ -694,13 +701,12 @@ function khoa(run){
   else unlock('Phần đã truyền In đang khóa',open.join('. ')||'Cả mã đã truyền In',open.length?'Thay đổi này làm lô có thêm file chưa truyền. Các file đã truyền vẫn giữ dấu.':'Đổi trạng thái thì mã này không còn là Đã truyền In.','Vẫn đổi',yes);
 }
 let unl=null;
-function unlock(h,w,p,y,yes){unl={yes,t:Date.now()};$('mot').textContent=h;$('mow').textContent=w;$('mop').textContent=p;$('moy').textContent=y;$('mo').showModal();$('mot').focus()}
-$('mon').onclick=()=>$('mo').close();$('mo').addEventListener('close',()=>unl=null);
+function unlock(h,w,p,y,yes,m='Giữ nguyên',main){unl={yes,main,t:Date.now()};$('mon').textContent=m;$('mot').textContent=h;$('mow').textContent=w;$('mop').textContent=p;$('moy').textContent=y;$('mo').showModal();$('mot').focus()}
+$('mon').onclick=()=>{const f=unl?.main;if(f&&Date.now()-unl.t<600)return;$('mo').close();f?.()};$('mo').addEventListener('close',()=>unl=null);
 $('moy').onclick=()=>{const u=unl;if(!u||Date.now()-u.t<600)return;$('mo').close();u.yes()}; // chạm đúp thì không tính
-// Đánh dấu đã truyền In: luôn qua bước ảnh xác nhận, có ảnh đạt thì mới đánh dấu.
-function markSent(list,then){
-  const k=cur,z=list.filter(x=>!pr.has(x));if(!z.length)return;
-  needProof(z.map(x=>k+'|'+x),()=>{for(const x of z)if(L[k]?.sz.has(x))L[k].pr.add(x);if(st()==='todo')begin();recount();showPct();then?.()});
+// Đánh dấu đã truyền In cho danh sách lô|size: luôn qua bước ảnh xác nhận, có ảnh đạt thì mới đánh dấu.
+function markSent(z,then){
+  if(z.length)needProof(z,()=>{for(const q of z){const i=q.indexOf('|'),l=L[q.slice(0,i)],x=q.slice(i+1);if(l?.sz.has(x)){l.pr.add(x);l.ch.delete(x)}}if(st()==='todo')begin();recount();showPct();then?.()});
 }
 // Ảnh xác nhận: phải đọc được thư mục đang mở nằm trong ổ 3D-PRINTER (DocChu.sent) thì nút Xác nhận mới bấm được.
 let proof=null;
@@ -730,11 +736,15 @@ $('xno').onclick=()=>$('xn').close();$('xn').addEventListener('close',()=>proof=
 const proofUsed=v=>!!v.x&&(v.z?.length?v.z.some(q=>{const i=q.indexOf('|');return L[q.slice(0,i)]?.pr.has(q.slice(i+1))}):$('status').value==='sent');
 // Bắt đầu làm hoặc đã truyền một phần thì mã không còn là Chưa làm
 const begin=()=>{if(st()!=='todo'&&st()!=='done')return;$('status').value='doing'};
-$('prs').onclick=e=>{const all=e.target.closest('[data-all]');
-  if(all){const k=all.dataset.all,z=[...sz].filter(x=>part(x).k===k),off=z.every(x=>pr.has(x)),foc=()=>$('prs').querySelector(`[data-all="${CSS.escape(k)}"]`)?.focus();if(off)khoa(()=>{z.forEach(x=>pr.delete(x));recount();foc()});else markSent(z,foc);return}
-  const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;const foc=()=>$('prs').querySelector(`[data-z="${CSS.escape(x)}"]`)?.focus();if(pr.has(x))khoa(()=>{pr.delete(x);recount();foc()});else markSent([x],foc)};
-// Đang làm hoặc đã truyền In cho mọi size đã chọn của lô đang xem
-$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)markSent([...sz]);else khoa(()=>{pr.clear();begin();recount()})};
+// Chạm size chỉ để chọn, chưa hỏi ảnh. Riêng file đã truyền In thì đang khóa, hỏi trước khi bỏ dấu.
+$('prs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{z,all}=b.dataset,foc=()=>$('prs').querySelector(z===undefined?`[data-all="${CSS.escape(all)}"]`:`[data-z="${CSS.escape(z)}"]`)?.focus({preventScroll:true});
+  if(pr.has(z)){khoa(()=>{pr.delete(z);recount();foc()});return}
+  const{ch}=L[cur],a=z===undefined?[...sz].filter(x=>!pr.has(x)&&part(x).k===all):[z],on=a.every(x=>ch.has(x));for(const x of a)on?ch.delete(x):ch.add(x);drawFiles();foc()};
+// Đã truyền In: mở bước ảnh cho các size đang chọn, một ảnh cho cả lần bấm. Lô chỉ còn một file thì không cần chọn. Đang làm: áp dụng cho cả lô đang xem.
+$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=picked(cur),r=[...sz].filter(x=>!pr.has(x));
+  if(!b.dataset.s){if(a.length){L[cur].ch.clear();begin();recount()}else khoa(()=>{pr.clear();begin();recount()})}
+  else if(a.length||r.length<2)markSent((a.length?a:r).map(x=>cur+'|'+x));
+  else{drawFiles();$('fsum').textContent='Chưa chọn size nào. Hãy chọn size đã truyền trước, rồi bấm Đã truyền In.';for(const k of['prl','prs']){void $(k).offsetWidth;$(k).classList.add('nhac')}}};
 const setSent=()=>{$('status').value='sent'};
 $('sizes').innerHTML=SIZES.map(x=>`<button type="button" data-z="${x}">${x}</button>`).join('');
 function drawSizes(){
@@ -972,7 +982,8 @@ $('f').onsubmit=async e=>{
   e.preventDefault();if(GhiAm.on){const id=edit;$('save').disabled=true;await GhiAm.stop();$('save').disabled=busy>0||!writable();if(edit!==id||!$('dlg').open)return}
   typed();noteEnd();const v=val(),note=$('note').value.trim().slice(0,3000);if(!v.title){$('title').focus();return}
   if(v.status==='blocked'&&!note&&base?.status!=='blocked'){$('warn').hidden=false;$('warn').textContent='Hãy ghi rõ đang vướng gì để mọi người biết mà hỗ trợ.';$('note').focus();return}
-  if(busy)return;
+  if(busy)return;const z0=pending(); // chọn size rồi mà quên bấm Đã truyền In thì hỏi, để không ai tưởng là đã ghi
+  if(z0.length){unlock('Chưa có ảnh xác nhận',proofName(z0),(z0.length>1?'Các size này':'Size này')+' mới được chọn, trang chưa tính là đã truyền In.','Chỉ lưu',()=>{for(const l of Object.values(L))l.ch.clear();showStep();$('save').click()},'Chụp ảnh',()=>markSent(z0,()=>setTimeout(()=>$('save').click())));return}
   const now=Date.now(),id=edit,off=Object.fromEntries([...flips].filter(i=>base?.log[i]).map(i=>[i,{...base.log[i],h:null,ok:okd(base.log[i])?null:{t:now,by:$('me').value}}])),old=same(v),mine=pics,ph={},pm={};let added=0,ch=false;
   for(const k in mine){const x=mine[k];if(x.fresh&&!x.gone){ph[k]={d:x.src,t:now,...(x.x?{x:x.x,z:x.z,by:$('me').value}:{})};pm[k]=1;added++;ch=true}else if(x.gone){ph[k]=null;pm[k]=null;ch=true}}
   $('save').disabled=true;$('save').textContent='Đang lưu…';let w,said='Đã lưu';

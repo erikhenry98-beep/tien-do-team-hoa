@@ -29,7 +29,7 @@ Sắp xếp ưu tiên: nhấn giữ (hoặc chạm) nút hai gạch mở khung `
 
 Tiến độ %: trang tự tính (`pctOf`), không kéo tay. Mỗi file: chưa bắt đầu 0%, Chỉnh lý 3D hoặc chưa chọn công đoạn 40%, Đang dán hoa 70%, đã truyền In 100%; mã là trung bình các file, chỉ mã Xong mới 100%. Số `progress` lưu trong dữ liệu chỉ để tham khảo, trang luôn tính lại.
 
-Xác nhận đã truyền In: mọi chỗ bấm "Đã truyền In" đi qua `needProof`, phải có ảnh chụp mà `DocChu.sent` đọc thấy thư mục đang mở nằm trong ổ 3D-PRINTER (trước hết là dòng 3D-PRINTER đang tô sáng ở cột trái, không thấy thì xem thanh đường dẫn) thì nút Xác nhận mới bấm được. Ảnh lưu trong `photos/<mã>/<ảnh>` kèm `x` (tên file) và `z` (lô|size). Kiểm tra chạy trên điện thoại, không phải ở máy chủ.
+Xác nhận đã truyền In: mọi chỗ bấm "Đã truyền In" đi qua `needProof`, phải có ảnh chụp mà `DocChu.sent` đọc thấy thư mục đang mở nằm trong ổ 3D-PRINTER (trước hết là dòng 3D-PRINTER đang tô sáng ở cột trái, không thấy thì xem thanh đường dẫn) thì nút Xác nhận mới bấm được. Trong hộp cập nhật, chạm size chỉ để chọn (`L[lô].ch`, không ghi vào dữ liệu); bấm Đã truyền In mới mở bước ảnh, một ảnh cho mọi size đang chọn của lô đó. Lô còn từ 2 file mà chưa chọn gì thì trang nhắc chọn trước; bấm Lưu khi còn size đang chọn thì trang hỏi lại. Ảnh lưu trong `photos/<mã>/<ảnh>` kèm `x` (tên file) và `z` (lô|size). Kiểm tra chạy trên điện thoại, không phải ở máy chủ.
 
 Khóa file đã truyền In: mọi thao tác trong hộp chạy qua `khoa()`; thao tác nào làm mất dấu đã truyền In, hoặc làm một lô đã truyền đủ bị thiếu, thì được trả lại và hỏi trước (`#mo`). Mở lại mã đã truyền In từ danh sách và xóa mã có file đã truyền cũng hỏi. Khóa chỉ để tránh chạm nhầm, không phải phân quyền.
 
