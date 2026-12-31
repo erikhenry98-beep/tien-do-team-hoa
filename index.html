@@ -118,7 +118,8 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:5px;font-wei
 .chk{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--bar);margin:0}
 #xn{border:1px solid var(--line);padding:20px;width:min(480px,100vw)}#xn[open]{display:grid;gap:12px}#xn h2{font-size:21px;outline:0}#xn p{margin:0}#xnw{overflow-wrap:anywhere}#xni{display:block;width:100%;max-height:36dvh;object-fit:contain;background:var(--track);border-radius:8px}#xni[hidden],#xnm:empty{display:none}
 #xnm{border-left:3px solid var(--ink);padding-left:10px}#xnm.good{border-color:var(--ok);color:var(--ok);font-weight:600}.xnb{display:grid;grid-template-columns:1fr 2fr;gap:8px}#xny:enabled{background:var(--ok);border-color:var(--ok);color:var(--okink);font-weight:600}#xny:disabled{opacity:.45}
-#pics .cap{position:absolute;inset:auto 0 0;padding:2px 5px;background:#000b;color:#fff;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#mo{border:1px solid var(--line);padding:20px;width:min(480px,100vw)}#mo[open]{display:grid;gap:12px}#mo h2{font-size:21px;outline:0}#mo p{margin:0}#mow{overflow-wrap:anywhere}#mo .xnb{grid-template-columns:3fr 2fr}#moy{color:var(--soft)}
+#prs svg{width:15px;height:15px;margin-left:7px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2.2}#pics .cap{position:absolute;inset:auto 0 0;padding:2px 5px;background:#000b;color:#fff;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 #pics div{position:relative;aspect-ratio:1;background:var(--track);border-radius:6px;overflow:hidden;display:grid;place-items:center;font-size:15.4px}
 #pics .see{padding:0;border:0;width:100%;height:100%}#pics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -257,6 +258,7 @@ body:has(:is(#info,#xep)[open])>:is(header,main,#tuyet){filter:blur(16px) satura
 <div class="pick"><button type="button" id="xnc">Chụp ảnh</button><button type="button" id="xng">Chọn ảnh có sẵn</button></div>
 <div class="xnb"><button type="button" id="xno">Hủy</button><button type="button" id="xny" disabled>Xác nhận</button></div>
 <input id="xncf" type="file" accept="image/*" capture="environment" hidden><input id="xngf" type="file" accept="image/*" hidden></dialog>
+<dialog id="mo" aria-labelledby="mot"><h2 id="mot" tabindex="-1"></h2><b id="mow"></b><p id="mop"></p><div class="xnb"><button type="button" class="main" id="mon">Giữ nguyên</button><button type="button" id="moy"></button></div></dialog>
 <dialog id="view" aria-label="Xem ảnh"><img alt="Ảnh truyền In"><button type="button">Đóng</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Truyền In</button><button hidden>Hoàn tác</button></div>
 <script src="lib/firebase-app-compat.js"></script>
@@ -620,7 +622,7 @@ const val=()=>{const v={title:$('title').value.trim(),kind:kindOn().join(', '),l
 const showPct=()=>{const v=val();$('pv').textContent=v.progress+'%';$('pi').style.width=v.progress+'%';$('pw').textContent=pctWhy(v)};
 for(const k of['input','change','click'])$('f').addEventListener(k,()=>queueMicrotask(()=>{if($('dlg').open)showPct()}));
 let stOld='todo';
-const showStep=()=>{stOld=$('status').value;const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':base&&notes(base).length?'Ghi thêm ghi chú mới (ghi chú cũ vẫn giữ)':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
+const showStep=()=>{stOld=$('status').value;for(const d of $('pics').children){const v=pics[d.dataset.p],c=d.querySelector('.cap');if(v&&c)c.textContent=capOf(v)}const s=st();$('sent').checked=$('status').value==='sent';const v=s==='blocked';$('stepbox').hidden=s!=='doing'&&!v;$('stepl').textContent=v?'Vướng ở công đoạn':'Công đoạn đang làm';$('notel').textContent=v?'Đang vướng gì, cần ai hỗ trợ?':base&&notes(base).length?'Ghi thêm ghi chú mới (ghi chú cũ vẫn giữ)':'Ghi chú cho lần cập nhật này';$('note').placeholder=v?'Ví dụ: thiếu file 3D size 120#, chờ khách duyệt':'Đã làm gì, cần sửa gì';$('sentbox').hidden=s!=='done'&&!Object.keys(pics).length&&!Object.values(L).some(l=>l.pr.size);drawFiles()};
 // Mỗi lô trong hộp đang mở: sz là size đã chọn, pr là size đã truyền In. cur là lô đang xem.
 let L={},cur='mau',tapped=false,sz=new Set,pr=new Set;
 function formLots(){
@@ -636,12 +638,13 @@ function setLots(v,k){
 const toLot=k=>{typed();setLots(formLots(),k);tapped=true;showStep();dupe()};
 $('lots').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;toLot(k);$('lots').querySelector(`[data-l=${k}]`).focus()};
 const putTotal=v=>{$('total').innerHTML='<option value="0">Theo số size</option>'+[...new Set([...Array.from({length:30},(_,i)=>i+1),...(v?[v]:[])])].map(x=>`<option value="${x}">${x} file</option>`).join('');$('total').value=v||0};
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function drawFiles(){
   const v=val(),all=files(v),l=v.lots[cur],f=l&&lotFile(l,v.status),a=l?l.size:[],nm=LOTS.find(x=>x[0]===cur)[1];
   $('lots').innerHTML=LOTS.filter(x=>L[x[0]]).map(([k,n])=>{const x=v.lots[k]&&lotFile(v.lots[k]);return`<button type="button" data-l="${k}" aria-pressed="${k===cur}"><b>${n}</b><span>${x?.all?`${x.rest?'':'✓ '}${x.n}/${x.all} file`:x?'Đã chọn':'Chưa có'}</span></button>`}).join('');
-  const zb=x=>{const p=part(x);return`<button type="button" data-z="${esc(x)}" aria-label="${esc(x)}" aria-pressed="${pr.has(x)}">${esc(lab('',p.b,p.l))}</button>`},gs=byKind(a);
+  const zb=x=>{const p=part(x);return`<button type="button" data-z="${esc(x)}" aria-label="${esc(x)}${pr.has(x)?', đã truyền In, đang khóa':''}" aria-pressed="${pr.has(x)}">${esc(lab('',p.b,p.l))}${pr.has(x)?LOCK:''}</button>`},gs=byKind(a);
   $('prs').innerHTML=gs.some(g=>g[0])?gs.map(([k,z])=>`<span class="kh"><b>${esc(k||'Chưa chia loại')}</b>${k&&v.who[k]?': '+esc(v.who[k]):''}</span>${z.length>1?`<button type="button" data-all="${esc(k)}" aria-pressed="${z.every(x=>pr.has(x))}">Tất cả</button>`:''}${z.map(zb).join('')}`).join(''):a.map(zb).join('');
-  $('prl').textContent=a.length?`${many(a)} của ${nm} đang ở bước nào? Chạm từng ${a.some(x=>part(x).l)?'file':'size'} nếu chỉ xong một phần.`:`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
+  $('prl').textContent=a.length?`${many(a)} của ${nm} đang ở bước nào? Chạm từng ${a.some(x=>part(x).l)?'file':'size'} nếu chỉ xong một phần.${pr.size?' File có ổ khóa là đã truyền In.':''}`:`Bấm Số size để chọn size đang làm hoặc đã truyền In của ${nm}.`;
   $('lotst').hidden=!a.length;$('lotst').firstChild.setAttribute('aria-pressed',!!f&&!f.n&&f.doing>0);$('lotst').lastChild.setAttribute('aria-pressed',!!f&&f.n>0&&f.n===a.length);
   $('fsum').textContent=f?.all?`${nm}: đã truyền In ${f.n}/${f.all} file, đang làm ${f.doing}, còn lại ${f.left}${f.pick?f.s==='done'?' (chờ truyền In)':' (chưa bắt đầu)':''}.`:'';
   // Còn file chưa truyền thì chưa chọn được Đã truyền In cho cả mã; đủ các lô thì trạng thái tự chuyển
@@ -656,7 +659,26 @@ function recount(){
   else if($('status').value==='sent')to('doing');
   showStep();
 }
-$('total').onchange=()=>{L[cur].total=+$('total').value;recount();drawAbc(1)};
+$('total').onchange=()=>{const n=+$('total').value;khoa(()=>{putTotal(n);L[cur].total=n;recount();drawAbc(1)})};
+// Khóa file đã truyền In: mọi thao tác trong hộp chạy qua khoa(). Làm thử, nếu mất dấu đã truyền In hoặc làm một lô đã đủ bị thiếu
+// thì trả lại như cũ và hỏi; chỉ khi người dùng chọn bỏ khóa mới làm thật.
+const full=l=>l.pr.size>0&&l.pr.size>=Math.max(l.total,l.sz.size);
+function shotForm(){const s=$('status').value,o=Object.entries(L).map(([k,l])=>[k,[...l.sz],[...l.pr],l.total,full(l)]),w=Object.entries(own).map(([k,x])=>[k,[...x]]),ks=kindOn(),t=$('sizex').value,q=snap;
+  return{o,s,back(){for(const[k,z,p,n]of o){const l=L[k];l.sz.clear();z.forEach(x=>l.sz.add(x));l.pr.clear();p.forEach(x=>l.pr.add(x));l.total=n}
+    own=Object.fromEntries(w.map(([k,x])=>[k,new Set(x)]));for(const b of $('kind').children)b.setAttribute('aria-pressed',ks.includes(b.dataset.k));$('sizex').value=t;snap=q;
+    putTotal(L[cur].total);drawOwn();drawSizes();if(s==='sent'&&!$('status').querySelector('[value=sent]'))$('status').add(new Option(...SENT));$('status').value=s;showStep();showPct()}}}
+function khoa(run){
+  const a=shotForm();run();const lost=[],open=[];
+  for(const[k,,p,,f]of a.o){const l=L[k];if(l.pr.size<p.length)lost.push(...p.filter(x=>!l.pr.has(x)).map(x=>k+'|'+x));else if(f&&!full(l))open.push(LOTS.find(x=>x[0]===k)[1]+' đã truyền In đủ '+p.length+' file')}
+  const all=a.s==='sent'&&$('status').value!=='sent';if(!lost.length&&!open.length&&!all)return;
+  a.back();const yes=()=>{run();showPct()};
+  if(lost.length)unlock('File đã truyền In đang khóa',proofName(lost),'Bỏ dấu thì trang sẽ báo file này chưa truyền. Chỉ bỏ dấu khi cần làm lại và truyền lại. Muốn đánh dấu lại phải có ảnh mới.','Bỏ dấu',yes);
+  else unlock('Phần đã truyền In đang khóa',open.join('. ')||'Cả mã đã truyền In',open.length?'Thay đổi này làm lô có thêm file chưa truyền. Các file đã truyền vẫn giữ dấu.':'Đổi trạng thái thì mã này không còn là Đã truyền In.','Vẫn đổi',yes);
+}
+let unl=null;
+function unlock(h,w,p,y,yes){unl={yes,t:Date.now()};$('mot').textContent=h;$('mow').textContent=w;$('mop').textContent=p;$('moy').textContent=y;$('mo').showModal();$('mot').focus()}
+$('mon').onclick=()=>$('mo').close();$('mo').addEventListener('close',()=>unl=null);
+$('moy').onclick=()=>{const u=unl;if(!u||Date.now()-u.t<600)return;$('mo').close();u.yes()}; // chạm đúp thì không tính
 // Đánh dấu đã truyền In: luôn qua bước ảnh xác nhận, có ảnh đạt thì mới đánh dấu.
 function markSent(list,then){
   const k=cur,z=list.filter(x=>!pr.has(x));if(!z.length)return;
@@ -691,10 +713,10 @@ const proofUsed=v=>!!v.x&&(v.z?.length?v.z.some(q=>{const i=q.indexOf('|');retur
 // Bắt đầu làm hoặc đã truyền một phần thì mã không còn là Chưa làm
 const begin=()=>{if(st()!=='todo'&&st()!=='done')return;$('status').value='doing'};
 $('prs').onclick=e=>{const all=e.target.closest('[data-all]');
-  if(all){const k=all.dataset.all,z=[...sz].filter(x=>part(x).k===k),off=z.every(x=>pr.has(x)),foc=()=>$('prs').querySelector(`[data-all="${CSS.escape(k)}"]`)?.focus();if(off){z.forEach(x=>pr.delete(x));recount();foc()}else markSent(z,foc);return}
-  const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;const foc=()=>$('prs').querySelector(`[data-z="${CSS.escape(x)}"]`)?.focus();if(pr.has(x)){pr.delete(x);recount();foc()}else markSent([x],foc)};
+  if(all){const k=all.dataset.all,z=[...sz].filter(x=>part(x).k===k),off=z.every(x=>pr.has(x)),foc=()=>$('prs').querySelector(`[data-all="${CSS.escape(k)}"]`)?.focus();if(off)khoa(()=>{z.forEach(x=>pr.delete(x));recount();foc()});else markSent(z,foc);return}
+  const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;const foc=()=>$('prs').querySelector(`[data-z="${CSS.escape(x)}"]`)?.focus();if(pr.has(x))khoa(()=>{pr.delete(x);recount();foc()});else markSent([x],foc)};
 // Đang làm hoặc đã truyền In cho mọi size đã chọn của lô đang xem
-$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)markSent([...sz]);else{pr.clear();begin();recount()}};
+$('lotst').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)markSent([...sz]);else khoa(()=>{pr.clear();begin();recount()})};
 const setSent=()=>{$('status').value='sent'};
 $('sizes').innerHTML=SIZES.map(x=>`<button type="button" data-z="${x}">${x}</button>`).join('');
 function drawSizes(){
@@ -707,7 +729,7 @@ const many=a=>{const n=bases(a).length;return n+' size'+(n<a.length?`, ${a.lengt
 // Thêm size ghi rõ hơn (100#A, RS 100#) thì thay size trơn và giữ dấu đã truyền In; đã có bản ghi rõ thì không thêm size trơn nữa
 const addSize=x=>{if([...sz].some(y=>finer(y,x)))return;for(const y of[...sz])if(finer(x,y)&&sz.delete(y)&&pr.delete(y))pr.add(x);sz.add(x)};
 const dropSize=x=>{sz.delete(x);return pr.delete(x)};
-const flip_=find=>e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z,all=[...sz].filter(y=>find(y,x));all.length?all.forEach(dropSize):addSize(x);drawSizes();recount()};
+const flip_=find=>e=>{const b=e.target.closest('[data-z]');if(!b)return;const x=b.dataset.z;khoa(()=>{const all=[...sz].filter(y=>find(y,x));all.length?all.forEach(dropSize):addSize(x);drawSizes();recount()})};
 // Bỏ một file; nếu không còn file nào cùng loại thì trả về size trơn, giữ dấu đã truyền In
 const back=(x,to,left)=>{const was=dropSize(x);if(!left()){sz.add(to);if(was)pr.add(to)}};
 // Mã có nhiều phân loại: mỗi size một dòng, bấm RS, EVA cho đúng loại. Bấm cả hai là 2 file.
@@ -719,10 +741,10 @@ function drawTach(){
   const row=(n,x,on)=>`<div role="group" aria-label="${esc(n)}"><b>${esc(n)}</b><span>${ks.map(k=>`<button type="button" data-x="${esc(x)}" data-k="${esc(k)}" aria-label="${esc(n+' là '+k)}" aria-pressed="${on(k)}">${esc(k)}</button>`).join('')}</span></div>`;
   $('tachs').innerHTML=(z.length>1?row('Tất cả','',k=>z.every(x=>sz.has(lab(k,x)))):'')+z.map(x=>row(x,x,k=>sz.has(lab(k,x)))).join('');
 }
-$('tachs').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;const{x,k}=t.dataset,y=$('tachs').scrollTop;
+$('tachs').onclick=e=>{const t=e.target.closest('[data-x]');if(t)khoa(()=>{const{x,k}=t.dataset,y=$('tachs').scrollTop;
   const z=x?[x]:[...new Set([...sz].map(q=>{const p=part(q);return lab('',p.b,p.l)}))],off=z.every(q=>sz.has(lab(k,q)));
   for(const q of z)off?back(lab(k,q),q,()=>[...sz].some(w=>finer(w,q))):addSize(lab(k,q));
-  drawSizes();recount();$('tachs').scrollTop=y;$('tachs').querySelector(`[data-x="${CSS.escape(x)}"][data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})};
+  drawSizes();recount();$('tachs').scrollTop=y;$('tachs').querySelector(`[data-x="${CSS.escape(x)}"][data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})})};
 // Một size có nhiều file: mỗi size đã chọn một dòng, bấm A, B, C, D cho từng file
 function drawAbc(auto){
   const a=sizeList([...sz].join(',')),bs=bases(a).filter(b=>b.endsWith('#')),got=a.some(x=>part(x).l),total=L[cur].total,one=bs.length===1&&!got&&total>a.length&&total<5,has=(b,c)=>a.some(x=>{const p=part(x);return p.b===b&&p.l===c});
@@ -730,16 +752,16 @@ function drawAbc(auto){
   $('abc').firstChild.textContent=one?`${total} file đều là size ${bs[0]}? Chọn A, B, C, D`:'Một size có nhiều file? Chọn A, B, C, D';
   $('abcs').innerHTML=bs.map(b=>`<div role="group" aria-label="File của size ${esc(b)}"><b>${esc(b)}</b>${[...new Set(['A','B','C','D',...a.map(part).filter(x=>x.b===b&&x.l).map(x=>x.l)])].map(c=>`<button type="button" data-c="${esc(b+c)}" aria-label="${esc(b+c)}" aria-pressed="${has(b,c)}">${c}</button>`).join('')}</div>`).join('');
 }
-$('abcs').onclick=e=>{const t=e.target.closest('[data-c]');if(!t)return;const x=t.dataset.c,{b,l}=part(x),mine=[...sz].filter(y=>part(y).b===b),on=mine.filter(y=>part(y).l===l);
+$('abcs').onclick=e=>{const t=e.target.closest('[data-c]');if(t)khoa(()=>{const x=t.dataset.c,{b,l}=part(x),mine=[...sz].filter(y=>part(y).b===b),on=mine.filter(y=>part(y).l===l);
   if(on.length)for(const y of on){const k=part(y).k;back(y,lab(k,b),()=>[...sz].some(w=>part(w).b===b&&part(w).k===k))}
   else for(const k of new Set(mine.map(y=>part(y).k)))addSize(lab(k,b,l));
-  drawSizes();recount();$('abcs').querySelector(`[data-c="${CSS.escape(x)}"]`)?.focus()};
+  drawSizes();recount();$('abcs').querySelector(`[data-c="${CSS.escape(x)}"]`)?.focus()})};
 $('sizes').onclick=flip_((y,x)=>part(y).b===x);$('sizesel').onclick=flip_((y,x)=>y===x);
 const openSizes=v=>{$('sizebox').hidden=!v;$('size').setAttribute('aria-expanded',v);$('sizesel').hidden=!v||!sz.size};
 $('size').onclick=()=>{const v=$('sizebox').hidden;openSizes(v);if(v){const b=$('sizes').querySelector('[aria-pressed=true]');$('sizes').scrollTop=b?b.offsetTop-$('sizes').offsetTop-50:0}};
 // gõ "100#A, B" thì hiểu là 100#A và 100#B
 const typed=()=>{const a=sizeList($('sizex').value.replace(/(\d+)\s*#\s*([a-z](?:(?:\s*[,+/]\s*|\s+)[a-z](?![\p{L}\p{N}]))+)/giu,(_,n,c)=>c.match(/[a-z]/gi).map(y=>n+'#'+y).join(','))).map(x=>{const p=part(x);return p.k&&!ownKeys().includes(p.k)?lab('',p.b,p.l):x}).filter(x=>!sz.has(x));$('sizex').value='';if(!a.length)return;a.forEach(addSize);drawSizes();recount()};
-$('sizeadd').onclick=typed;$('sizex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typed()}};
+$('sizeadd').onclick=()=>khoa(typed);$('sizex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();khoa(typed)}};
 // Một mã file chỉ có một việc: cùng tên (không kể hoa thường, khoảng trắng). Các lô và các phân loại nằm chung trong việc đó.
 const code=x=>x.toLocaleLowerCase('vi').normalize('NFC').replace(/[^\p{L}\p{N}+#]/gu,'');
 const kindSay=(a,b)=>{const A=kinds(a),B=kinds(b),add=B.filter(k=>!A.includes(k)),cut=A.filter(k=>!B.includes(k));return[add.length&&'thêm phân loại '+add.join(', '),cut.length&&'bỏ phân loại '+cut.join(', ')].filter(Boolean).join(', ')};
@@ -763,12 +785,12 @@ function openEd(t){
   if(!$("dlg").open)$("dlg").showModal();$("dt").focus();$("dlg").scrollTop=0;
 }
 const close=()=>{edit=null;$('dlg').close()};
-$('dlg').addEventListener('close',()=>{edit=null;if($('xn').open)$('xn').close()});
+$('dlg').addEventListener('close',()=>{edit=null;for(const k of['xn','mo'])if($(k).open)$(k).close()});
 $('cancel').onclick=close;
 $('status').innerHTML=[...Object.entries(ST),[SENT[1],SENT[0]]].map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('status').onchange=()=>{ // mã không chia size: chọn Đã truyền In thì cũng phải có ảnh xác nhận
   if($('status').value==='sent'&&!files(val())&&!(base?.sent&&!files(base))){$('status').value=stOld;needProof([],()=>{setSent();showStep();showPct()});return}
-  showStep()};
+  const s=$('status').value;if(stOld==='sent'&&s!=='sent')$('status').value=stOld;khoa(()=>{$('status').value=s;showStep()})};
 $('title').addEventListener('input',dupe);
 // Đổi nhãn mọi size trong hộp. Hai file thành một thì lấy dấu truyền In của file thuộc loại được giữ (keep), và tổng file giảm theo
 let snap=null;
@@ -776,20 +798,22 @@ const relabel=(f,keep)=>{for(const l of Object.values(L)){const S=[...l.sz],P=ne
   for(const x of S){const y=f(x);if(S.some(q=>finer(f(q),y))&&!P.has(x))continue;l.sz.add(y);const src=S.filter(q=>f(q)===y),k=src.filter(q=>part(q).k===keep);if((k.length?k:src).every(q=>P.has(q)))l.pr.add(y)}
   if(l.total)l.total=Math.max(l.sz.size,l.total-(S.length-l.sz.size))}putTotal(L[cur].total)};
 const form_=()=>JSON.stringify([Object.entries(L).map(([k,l])=>[k,[...l.sz],[...l.pr],l.total]),Object.entries(own).map(([k,x])=>[k,[...x]])]);
-$('kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,was=kindOn(),old=form_();b.setAttribute('aria-pressed',!was.includes(k));const on=kindOn();
+$('kind').onclick=e=>{const b=e.target.closest('[data-k]');if(b)khoa(()=>{const k=b.dataset.k,was=kindOn(),old=form_();b.setAttribute('aria-pressed',!was.includes(k));const on=kindOn();
   if(snap?.k===k&&snap.now===old){const[a,o]=JSON.parse(snap.old);for(const[x,z,p,n]of a){z.forEach(y=>L[x].sz.add(y));[...L[x].sz].forEach(y=>z.includes(y)||L[x].sz.delete(y));L[x].pr.clear();p.forEach(y=>L[x].pr.add(y));L[x].total=n}own=Object.fromEntries(o.map(([x,n])=>[x,new Set(n)]));putTotal(L[cur].total);snap=null}
   else if(on.length>1&&was.length===1){if(base&&base.kind===was[0]){own[was[0]]=own[''];own['']=new Set;relabel(x=>part(x).k?x:lab(was[0],x))}} // người và size đang có là của phân loại cũ
   else if(was.length>1&&!on.includes(k)){const keep=on.length>1?on:[];for(const x in own)if(x&&!keep.includes(x)){own[x].forEach(o=>{if(!keep.some(y=>own[y]?.has(o)))own[''].add(o)});delete own[x]}
     relabel(x=>{const p=part(x);return p.k&&!keep.includes(p.k)?lab('',p.b,p.l):x},on[0]);snap={k,old,now:form_()}}
-  drawOwn();drawSizes();form_()===old?showStep():recount()};
+  drawOwn();drawSizes();form_()===old?showStep():recount()})};
 $('owner').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const{o,k}=b.dataset;own[k]??=new Set;own[k].has(o)?own[k].delete(o):own[k].add(o);if(k)own[''].delete(o);drawOwn();drawFiles();$('owner').querySelector(`[data-o="${CSS.escape(o)}"][data-k="${CSS.escape(k)}"]`)?.focus()};
 // Ảnh trong hộp đang mở: {mã: {src, fresh: chưa lưu, gone: sẽ xóa khi lưu}}
 const okPic=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x);
+// Chỉ ghi ✓ cho file còn dấu; file đã bỏ dấu thì nói rõ, để nhìn ảnh không hiểu lầm là đã truyền
+const capOf=v=>{const on=(v.z||[]).filter(q=>proofUsed({...v,z:[q]}));return!proofUsed(v)?'Đã bỏ dấu: '+v.x:'✓ '+(v.z?.length>on.length?proofName(on):v.x)};
 function drawPics(){
   const a=Object.entries(pics).filter(x=>!x[1].gone);
   $('pics').replaceChildren(...a.map(([k,v],i)=>{const d=document.createElement('div');d.dataset.p=k;
     if(v.src){const b=document.createElement('button');b.type='button';b.className='see';const m=new Image;m.src=v.src;m.alt='Ảnh '+(i+1);b.append(m);d.append(b)}else d.append(v.bad?'Lỗi tải':'Đang tải…');
-    const x=document.createElement('button');x.type='button';x.className='x';x.setAttribute('aria-label','Bỏ ảnh '+(i+1));x.innerHTML='<span>×</span>';d.append(x);if(v.x){const c=document.createElement('span');c.className='cap';c.textContent='✓ '+v.x;d.append(c)}return d}));
+    const x=document.createElement('button');x.type='button';x.className='x';x.setAttribute('aria-label','Bỏ ảnh '+(i+1));x.innerHTML='<span>×</span>';d.append(x);if(v.x){const c=document.createElement('span');c.className='cap';c.textContent=capOf(v);d.append(c)}return d}));
   $('pics').hidden=!a.length;$('picbtn').hidden=a.length>=MAXPIC;showStep();
 }
 async function syncPics(t){
@@ -941,9 +965,10 @@ $('f').onsubmit=async e=>{
   }catch(x){fail(x)}
   $('save').disabled=false;$('save').textContent='Lưu';
 };
-$('del').onclick=async()=>{
+$('del').onclick=async e=>{
   if($('del').textContent==='Xóa việc'){$('del').textContent='Bấm lần nữa để xóa';return}
-  const t=tasks.find(x=>x.id===edit);if(!t){close();return}
+  const t=tasks.find(x=>x.id===edit);if(!t){close();return}const n=files(t)?.n||0;
+  if((n||t.sent)&&!e?.go){unlock('Mã có file đã truyền In',t.title,(n?`${n} file đã truyền In`:'Dấu Đã truyền In')+' và ảnh xác nhận sẽ mất theo.','Xóa mã này',()=>$('del').onclick({go:1}));return}
   const id=t.id,body=t.src;$('del').disabled=true;
   try{const ph=npic(t)?await store.photos(id):null;await store.del(id);close();toast('Đã xóa việc',()=>store.set(id,body,ph).catch(fail))}catch(x){fail(x)}$('del').disabled=false;
 };
@@ -1040,9 +1065,10 @@ $('rows').addEventListener('keydown',e=>{
   const id=e.target.closest('.row').dataset.id;move(id,open_().findIndex(t=>t.id===id)+(e.key==='ArrowUp'?-1:1));
 });
 $('rows').onclick=async e=>{
-  const id=e.target.closest('.row')?.dataset.id,t=tasks.find(x=>x.id===id);if(!t)return;
+  const id=(e.target.closest('.row')?.dataset.id),t=tasks.find(x=>x.id===id);if(!t)return;
   const op=e.target.closest('[data-open]');if(op){openEd(t);if(op.dataset.open==='note')$('notes').scrollIntoView({block:'start'});return}
-  const b=e.target.closest('[data-tick]');if(!b)return;b.disabled=true;
+  const b=e.target.closest('[data-tick]');if(!b)return;
+  if(t.sent&&!e.go){unlock('Mã đã truyền In đang khóa',t.title,'Mở lại thì mã này không còn là Đã truyền In. Chỉ mở lại khi cần làm lại.','Mở lại',()=>$('rows').onclick({target:b,go:1}));return}b.disabled=true;
   const flip=async(s,d)=>{const p=pctOf({...t,status:s});return store.update(id,{status:s,progress:p,sent:false,...(t.sent?lotDiff(t,t).put:{}),doneAt:d,updatedAt:Date.now(),log:entry(s,p,'',t.step)})};
   try{if(t.status==='done')await flip('doing',0);else{await flip('done',Date.now());toast('Đã xong: '+t.title,()=>flip(t.status,0).catch(fail),()=>{const n=tasks.find(x=>x.id===id);if(n){openEd(n);const left=files(n)?.rest;$(left?'lot':'sentbox').scrollIntoView({block:'center'});if(!files(n)&&!n.sent)needProof([],()=>{setSent();showStep();showPct()})}})}}catch(x){fail(x)}
   const n=els.get(id)?.querySelector('[data-tick]');if(n)n.disabled=!writable();
